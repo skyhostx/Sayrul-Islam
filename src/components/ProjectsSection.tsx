@@ -122,6 +122,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
                   <img
                     src={project.image}
                     alt={project.title}
+                    width={960}
+                    height={536}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

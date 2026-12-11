@@ -47,10 +47,18 @@ export const AboutSection: React.FC = () => {
               <img
                 src={portraitUrl || PERSONAL_INFO.aboutImage}
                 alt="Sayrul Islam - Full Stack Web Developer"
+                width={720}
+                height={1080}
+                loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/5] sm:aspect-[2/3] object-cover object-top"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = PERSONAL_INFO.aboutImage || PERSONAL_INFO.portraitImage;
+                  const target = e.currentTarget as HTMLImageElement;
+                  if (!target.dataset.fallbackApplied) {
+                    target.dataset.fallbackApplied = '1';
+                    target.src = '/Sayrul%20Islam.png';
+                  }
                 }}
               />
               <div className="p-6 bg-slate-950/90 border-t border-slate-800 space-y-2">

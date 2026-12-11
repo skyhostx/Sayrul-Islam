@@ -1,10 +1,10 @@
 import { ServiceItem, ProjectItem, SkillCategory, BlogPost, TestimonialItem, TimelineMilestone, FAQItem } from '../types';
 
-import portraitImg from '../assets/images/sayrul_islam_portrait_1787109025432.jpg';
-import sayrulPortraitImg from '../assets/images/sayrul_portrait_1790832651445.jpg';
-import ecommerceImg from '../assets/images/ecommerce_project_mockup_1787109040030.jpg';
-import saasImg from '../assets/images/saas_webapp_mockup_1787109051940.jpg';
-import landingImg from '../assets/images/agency_landing_mockup_1787109062922.jpg';
+import ecommerceImg from '../assets/images/ecommerce_project_mockup.webp';
+import saasImg from '../assets/images/saas_webapp_mockup.webp';
+import landingImg from '../assets/images/agency_landing_mockup.webp';
+
+const sayrulPortraitImg = '/sayrul-portrait.webp';
 
 export const PERSONAL_INFO = {
   name: 'Sayrul Islam',
@@ -488,7 +488,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     company: 'Apex Digital Brands',
     country: 'United States',
     countryFlag: '🇺🇸',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&fm=webp&q=75',
     content: 'Sayrul Islam transformed our outdated online store into a modern powerhouse. Our page speed increased from 4.2s to under 0.9s, and our sales conversion jumped by over 140% within the first month. Incredible communication, deep technical knowledge, and delivered right on schedule.',
     rating: 5,
     projectType: 'Ecommerce Development & Speed Optimization',
@@ -501,7 +501,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     company: 'FinVibe Technologies',
     country: 'United Kingdom',
     countryFlag: '🇬🇧',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=96&h=96&fit=crop&fm=webp&q=75',
     content: 'Working with Sayrul was one of the smoothest agency experiences we have had. He possesses that rare combination of elite UI/UX design sense paired with clean, modular full-stack code. His attention to detail in responsive layouts and performance is world-class.',
     rating: 5,
     projectType: 'SaaS Dashboard UI/UX & Web Application',
@@ -514,7 +514,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     company: 'Nova Growth Labs',
     country: 'Australia',
     countryFlag: '🇦🇺',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&h=96&fit=crop&fm=webp&q=75',
     content: 'Sayrul built a high-converting landing page for our new software launch. We achieved a 99/100 Google PageSpeed score, and our paid ad campaign generated more than double the leads of our previous benchmark. Highly recommended!',
     rating: 5,
     projectType: 'High-Impact Landing Page & SEO',
@@ -527,7 +527,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     company: 'Gulf Horizon Properties',
     country: 'United Arab Emirates',
     countryFlag: '🇦🇪',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&h=96&fit=crop&fm=webp&q=75',
     content: 'Sayrul Islam delivered our real estate portal flawlessly. His custom WordPress and PHP solutions are robust, clean, and extremely easy for our internal team to manage. Plus, his direct WhatsApp communication made collaboration effortless.',
     rating: 5,
     projectType: 'Custom WordPress & CMS Web App',

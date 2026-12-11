@@ -190,12 +190,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
                     id="sayrul-hero-portrait"
                     src={portraitUrl}
                     alt="Sayrul Islam - Full Stack Web Developer & Digital Agency Founder"
+                    width={720}
+                    height={1080}
                     className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
+                    loading="eager"
                     fetchPriority="high"
-                    decoding="async"
+                    decoding="sync"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = PERSONAL_INFO.portraitImage;
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (!target.dataset.fallbackApplied) {
+                        target.dataset.fallbackApplied = '1';
+                        target.src = '/Sayrul%20Islam.png';
+                      }
                     }}
                   />
 

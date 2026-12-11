@@ -65,7 +65,11 @@ export const TestimonialsSection: React.FC = () => {
                   <img
                     src={testimonial.avatar}
                     alt={testimonial.name}
-                    className="w-10 h-10 rounded-full object-cover border border-slate-700"
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-10 h-10 rounded-full object-cover border border-slate-700 bg-slate-800"
                     referrerPolicy="no-referrer"
                   />
                   <div>
