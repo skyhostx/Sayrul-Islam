@@ -99,12 +99,12 @@ main section:not(#hero) {
 }
 
 .code-bg-drift-slow {
-  animation: codeDriftUp 68s linear infinite;
+  animation: codeDriftUp 72s linear infinite;
   will-change: transform;
 }
 
 .code-bg-drift-reverse {
-  animation: codeDriftDown 76s linear infinite;
+  animation: codeDriftDown 80s linear infinite;
   will-change: transform;
 }
 

@@ -185,7 +185,7 @@ export default function App() {
   return (
     <PortraitProvider>
       <div className="min-h-screen bg-[#070B14] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between">
-        {/* Subtle Syntax-Highlighted Developer Code Backdrop */}
+        {/* Subtle Blurred Developer Code Background */}
         <DeveloperCodeBackground />
 
         {/* Custom High-Craft Obsidian & Amber Cursor */}

@@ -47,9 +47,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
       id="hero"
       className="relative pt-28 sm:pt-36 pb-20 md:pb-28 overflow-hidden bg-gradient-to-b from-[#090D16]/45 via-[#0D1322]/40 to-[#090D16]/65"
     >
-      {/* Subtle Ambient Accent Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[320px] bg-amber-500/8 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/3 left-1/4 w-[280px] h-[280px] bg-sky-500/8 blur-[120px] rounded-full pointer-events-none" />
+      {/* Background Decorative Grid & Ambient Glows */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+      
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/10 blur-[130px] rounded-full pointer-events-none animate-pulse-glow" />
+      <div className="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -76,57 +78,23 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
               <strong className="text-white font-semibold">Sayrul Islam</strong> is a modern digital agency crafting minimal, fast, and conversion-focused websites for brands, startups, and creators. We design with purpose and build with precision.
             </p>
 
-            {/* Authentic Developer IDE Profile Card */}
-            <div className="rounded-xl overflow-hidden bg-[#0B1120]/85 backdrop-blur-md border border-slate-800/90 text-left shadow-xl max-w-2xl mx-auto lg:mx-0">
-              <div className="px-3.5 py-2 bg-slate-900/90 border-b border-slate-800/90 flex items-center justify-between text-[11px] font-mono">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                  <span className="ml-2 text-slate-300 flex items-center gap-1.5">
-                    <Code2 className="w-3.5 h-3.5 text-amber-400" />
-                    sayrul.config.ts
-                  </span>
-                </div>
-                <span className="text-slate-500">TypeScript &bull; UTF-8</span>
-              </div>
-              <pre className="p-3.5 sm:p-4 text-[11px] sm:text-xs font-mono leading-relaxed overflow-x-auto text-slate-300">
-                <code>
-                  <span className="text-slate-600 select-none mr-3">01</span>
-                  <span className="text-sky-400">const</span>{' '}
-                  <span className="text-amber-300">developer</span>{' '}
-                  <span className="text-slate-400">= {'{'}</span>
-                  {'\n'}
-                  <span className="text-slate-600 select-none mr-3">02</span>
-                  {'  '}name<span className="text-slate-400">:</span>{' '}
-                  <span className="text-emerald-400">&quot;Sayrul Islam&quot;</span>
-                  <span className="text-slate-400">,</span> experience<span className="text-slate-400">:</span>{' '}
-                  <span className="text-orange-300">&quot;06+ years&quot;</span>
-                  <span className="text-slate-400">,</span>
-                  {'\n'}
-                  <span className="text-slate-600 select-none mr-3">03</span>
-                  {'  '}stack<span className="text-slate-400">: [</span>
-                  <span className="text-emerald-400">&quot;React&quot;</span>
-                  <span className="text-slate-400">, </span>
-                  <span className="text-emerald-400">&quot;Next.js&quot;</span>
-                  <span className="text-slate-400">, </span>
-                  <span className="text-emerald-400">&quot;PHP 8.2&quot;</span>
-                  <span className="text-slate-400">, </span>
-                  <span className="text-emerald-400">&quot;WordPress&quot;</span>
-                  <span className="text-slate-400">, </span>
-                  <span className="text-emerald-400">&quot;WooCommerce&quot;</span>
-                  <span className="text-slate-400">],</span>
-                  {'\n'}
-                  <span className="text-slate-600 select-none mr-3">04</span>
-                  {'  '}speedTarget<span className="text-slate-400">:</span>{' '}
-                  <span className="text-emerald-400">&quot;Core Web Vitals 95+&quot;</span>
-                  <span className="text-slate-400">,</span> available<span className="text-slate-400">:</span>{' '}
-                  <span className="text-sky-400">true</span>
-                  {'\n'}
-                  <span className="text-slate-600 select-none mr-3">05</span>
-                  <span className="text-slate-400">{'};'}</span>
-                </code>
-              </pre>
+            {/* Core Competencies Quick Pills */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+              {[
+                'Full-Stack PHP / WP',
+                'Modern React & Next.js',
+                'High-Conversion UI/UX',
+                'E-Commerce & WooCommerce',
+                'Core Web Vitals 95+'
+              ].map((skill, idx) => (
+                <span
+                  key={idx}
+                  className="px-3 py-1 text-xs font-mono rounded-md bg-slate-900/90 text-slate-300 border border-slate-800 flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
+                  {skill}
+                </span>
+              ))}
             </div>
 
             {/* Primary Action Buttons */}
@@ -246,12 +214,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
                     </div>
                   )}
 
-                  {/* Subtle Hover-Only Change Hint */}
+                  {/* Quick Change Hint */}
                   <div className="absolute top-3 left-3 z-30 pointer-events-none">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-amber-300 text-[11px] font-mono shadow-lg">
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Click to change photo</span>
-                    </span>
+                    {!isCustom ? (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold font-mono shadow-lg shadow-amber-500/30">
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>Select Sayrul Islam.png</span>
+                      </div>
+                    ) : (
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-amber-300 text-[11px] font-mono shadow-lg">
+                        <Camera className="w-3.5 h-3.5" />
+                        Click to change photo
+                      </span>
+                    )}
                   </div>
 
                   {/* Gradient Overlay for bottom caption */}
