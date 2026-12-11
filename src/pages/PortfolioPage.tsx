@@ -23,7 +23,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-transparent">
+    <div className="min-h-screen bg-[#090D16]">
       {/* Page Header */}
       <PageHeader
         badge="Proven Results • Case Studies"
@@ -35,7 +35,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
       />
 
       {/* Stats Counter Bar */}
-      <section className="py-10 bg-[#060911]/65 border-b border-slate-800/80">
+      <section className="py-10 bg-[#060911] border-b border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {stats.map((s, i) => (

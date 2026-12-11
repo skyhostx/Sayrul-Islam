@@ -31,7 +31,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer id="main-footer" className="bg-[#060911]/80 backdrop-blur-[2px] border-t border-slate-800 text-slate-400 text-sm">
+    <footer id="main-footer" className="bg-[#060911] border-t border-slate-800 text-slate-400 text-sm">
       
       {/* Top CTA Bar */}
       <div className="border-b border-slate-800/80 bg-gradient-to-r from-slate-900/60 via-slate-900 to-slate-900/60 py-8">

@@ -21,7 +21,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   onNavigate,
 }) => {
   return (
-    <div className="relative pt-32 pb-16 md:pt-40 md:pb-20 overflow-hidden bg-gradient-to-b from-[#090D16]/55 via-[#0D1424]/45 to-[#090D16]/65 border-b border-slate-800/80">
+    <div className="relative pt-32 pb-16 md:pt-40 md:pb-20 overflow-hidden bg-gradient-to-b from-[#090D16] via-[#0D1424] to-[#090D16] border-b border-slate-800/80">
       {/* Background Grid & Ambient Glows */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b12_1px,transparent_1px),linear-gradient(to_bottom,#1e293b12_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[550px] h-[280px] bg-amber-500/10 blur-[120px] rounded-full pointer-events-none" />

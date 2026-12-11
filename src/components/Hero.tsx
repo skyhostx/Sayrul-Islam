@@ -45,7 +45,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
   return (
     <section
       id="hero"
-      className="relative pt-28 sm:pt-36 pb-20 md:pb-28 overflow-hidden bg-gradient-to-b from-[#090D16]/45 via-[#0D1322]/40 to-[#090D16]/65"
+      className="relative pt-28 sm:pt-36 pb-20 md:pb-28 overflow-hidden bg-gradient-to-b from-[#090D16] via-[#0D1322] to-[#090D16]"
     >
       {/* Background Decorative Grid & Ambient Glows */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />

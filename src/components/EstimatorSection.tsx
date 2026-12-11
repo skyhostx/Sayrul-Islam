@@ -200,7 +200,7 @@ Let's discuss my project requirements!`;
   return (
     <section
       id="estimator"
-      className="py-24 bg-[#090D16]/60 relative border-t border-slate-800/80"
+      className="py-24 bg-[#090D16] relative border-t border-slate-800/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         

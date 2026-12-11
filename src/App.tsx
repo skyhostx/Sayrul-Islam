@@ -2,7 +2,6 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
-import { DeveloperCodeBackground } from './components/DeveloperCodeBackground';
 import { ServiceItem, ProjectItem, BlogPost, PageRoute } from './types';
 import { PortraitProvider } from './context/PortraitContext';
 import { savePendingOrderDraft, PendingOrderDraft } from './utils/emailService';
@@ -184,10 +183,7 @@ export default function App() {
 
   return (
     <PortraitProvider>
-      <div className="min-h-screen bg-[#070B14] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between">
-        {/* Subtle Blurred Developer Code Background */}
-        <DeveloperCodeBackground />
-
+      <div className="min-h-screen bg-[#090D16] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between">
         {/* Custom High-Craft Obsidian & Amber Cursor */}
         <CustomCursor />
 
@@ -206,8 +202,8 @@ export default function App() {
         />
 
         {/* Dynamic Route Pages */}
-        <main id="main-content" className="flex-1 relative z-10">
-          <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
+        <main id="main-content" className="flex-1">
+          <Suspense fallback={<div className="min-h-screen bg-[#090D16]" />}>
             {currentPage === 'home' && (
               <HomePage
                 onSelectService={(service) => setSelectedService(service)}
@@ -250,9 +246,7 @@ export default function App() {
         </main>
 
         {/* Global Footer */}
-        <div className="relative z-10">
-          <Footer onNavigate={handleNavigate} />
-        </div>
+        <Footer onNavigate={handleNavigate} />
 
         {/* Deep Dive Interactive Modals (Lazy-loaded only when opened) */}
         <Suspense fallback={null}>
