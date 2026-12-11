@@ -190,7 +190,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEstimator }) => {
                     id="sayrul-hero-portrait"
                     src={portraitUrl}
                     alt="Sayrul Islam - Full Stack Web Developer & Digital Agency Founder"
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+                    className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
+                    fetchPriority="high"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = PERSONAL_INFO.portraitImage;

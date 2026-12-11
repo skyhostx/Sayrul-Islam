@@ -162,6 +162,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
           <img
             src={project.image}
             alt={project.title}
+            decoding="async"
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />

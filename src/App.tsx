@@ -1,15 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { PortfolioPage } from './pages/PortfolioPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { ServiceModal, ProjectModal, BlogModal } from './components/Modals';
+import { CustomCursor } from './components/CustomCursor';
 import { ServiceItem, ProjectItem, BlogPost, PageRoute } from './types';
 import { PortraitProvider } from './context/PortraitContext';
 import { savePendingOrderDraft, PendingOrderDraft } from './utils/emailService';
+import { initInstantNavigationPrefetch } from './utils/prefetch';
+
+const loadHomePage = () => import('./pages/HomePage').then((m) => ({ default: m.HomePage }));
+const loadServicesPage = () => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }));
+const loadPortfolioPage = () => import('./pages/PortfolioPage').then((m) => ({ default: m.PortfolioPage }));
+const loadAboutPage = () => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }));
+const loadContactPage = () => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }));
+const loadServiceModal = () => import('./components/Modals').then((m) => ({ default: m.ServiceModal }));
+const loadProjectModal = () => import('./components/Modals').then((m) => ({ default: m.ProjectModal }));
+const loadBlogModal = () => import('./components/Modals').then((m) => ({ default: m.BlogModal }));
+
+const HomePage = lazy(loadHomePage);
+const ServicesPage = lazy(loadServicesPage);
+const PortfolioPage = lazy(loadPortfolioPage);
+const AboutPage = lazy(loadAboutPage);
+const ContactPage = lazy(loadContactPage);
+const ServiceModal = lazy(loadServiceModal);
+const ProjectModal = lazy(loadProjectModal);
+const BlogModal = lazy(loadBlogModal);
 
 export default function App() {
   const getPageFromLocation = (): PageRoute => {
@@ -31,11 +45,44 @@ export default function App() {
   };
 
   const [currentPage, setCurrentPage] = useState<PageRoute>(getPageFromLocation);
+  const [isNavigating, setIsNavigating] = useState(false);
 
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BlogPost | null>(null);
   const [formInitialMessage, setFormInitialMessage] = useState<string>('');
+
+  // Enable instant route prefetching & warm lazy JS chunks during browser idle time
+  useEffect(() => {
+    const cleanupPrefetch = initInstantNavigationPrefetch();
+
+    const preloadChunks = () => {
+      loadHomePage();
+      loadServicesPage();
+      loadPortfolioPage();
+      loadAboutPage();
+      loadContactPage();
+      loadServiceModal();
+    };
+
+    let idleId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(preloadChunks, { timeout: 1200 });
+    } else {
+      timeoutId = setTimeout(preloadChunks, 600);
+    }
+
+    return () => {
+      cleanupPrefetch();
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, []);
 
   // Synchronize route with browser history for clean URLs, bookmarks, and back/forward navigation
   useEffect(() => {
@@ -99,6 +146,7 @@ export default function App() {
 
   // Trigger a guaranteed full browser reload on every page link or logo click
   const handleNavigate = (page: PageRoute) => {
+    setIsNavigating(true);
     const targetPath = page === 'home' ? '/' : `/${page}`;
     const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -136,6 +184,16 @@ export default function App() {
   return (
     <PortraitProvider>
       <div className="min-h-screen bg-[#090D16] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between">
+        {/* Custom High-Craft Obsidian & Amber Cursor */}
+        <CustomCursor />
+
+        {/* Instant Top Amber Progress Hairline during page transitions */}
+        {isNavigating && (
+          <div
+            aria-hidden="true"
+            className="fixed top-0 left-0 right-0 h-[2.5px] z-[9998] bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.9)] nav-instant-bar"
+          />
+        )}
         
         {/* Universal Sticky Header Navigation */}
         <Navbar
@@ -145,80 +203,90 @@ export default function App() {
 
         {/* Dynamic Route Pages */}
         <main id="main-content" className="flex-1">
-          {currentPage === 'home' && (
-            <HomePage
-              onSelectService={(service) => setSelectedService(service)}
-              onSelectProject={(project) => setSelectedProject(project)}
-              onSelectArticle={(article) => setSelectedArticle(article)}
-              onApplyEstimate={handleApplyEstimate}
-              onNavigate={handleNavigate}
-              formInitialMessage={formInitialMessage}
-            />
-          )}
+          <Suspense fallback={<div className="min-h-screen bg-[#090D16]" />}>
+            {currentPage === 'home' && (
+              <HomePage
+                onSelectService={(service) => setSelectedService(service)}
+                onSelectProject={(project) => setSelectedProject(project)}
+                onSelectArticle={(article) => setSelectedArticle(article)}
+                onApplyEstimate={handleApplyEstimate}
+                onNavigate={handleNavigate}
+                formInitialMessage={formInitialMessage}
+              />
+            )}
 
-          {currentPage === 'services' && (
-            <ServicesPage
-              onSelectService={(service) => setSelectedService(service)}
-              onApplyEstimate={handleApplyEstimate}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {currentPage === 'services' && (
+              <ServicesPage
+                onSelectService={(service) => setSelectedService(service)}
+                onApplyEstimate={handleApplyEstimate}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {currentPage === 'portfolio' && (
-            <PortfolioPage
-              onSelectProject={(project) => setSelectedProject(project)}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {currentPage === 'portfolio' && (
+              <PortfolioPage
+                onSelectProject={(project) => setSelectedProject(project)}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {currentPage === 'about' && (
-            <AboutPage
-              onNavigate={handleNavigate}
-            />
-          )}
+            {currentPage === 'about' && (
+              <AboutPage
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {currentPage === 'contact' && (
-            <ContactPage
-              initialMessage={formInitialMessage}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {currentPage === 'contact' && (
+              <ContactPage
+                initialMessage={formInitialMessage}
+                onNavigate={handleNavigate}
+              />
+            )}
+          </Suspense>
         </main>
 
         {/* Global Footer */}
         <Footer onNavigate={handleNavigate} />
 
-        {/* Deep Dive Interactive Modals */}
-        <ServiceModal
-          service={selectedService}
-          onClose={() => setSelectedService(null)}
-          onOrderService={(service) =>
-            handleOrderFromModal({
-              submissionType: 'Service Order',
-              service: service.title,
-              quantity: 1,
-              message: `I would like to order the "${service.title}" service (${service.turnaroundTime}). Please share the timeline and next steps.`,
-            })
-          }
-        />
+        {/* Deep Dive Interactive Modals (Lazy-loaded only when opened) */}
+        <Suspense fallback={null}>
+          {selectedService && (
+            <ServiceModal
+              service={selectedService}
+              onClose={() => setSelectedService(null)}
+              onOrderService={(service) =>
+                handleOrderFromModal({
+                  submissionType: 'Service Order',
+                  service: service.title,
+                  quantity: 1,
+                  message: `I would like to order the "${service.title}" service (${service.turnaroundTime}). Please share the timeline and next steps.`,
+                })
+              }
+            />
+          )}
 
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-          onOrderSimilar={(project) =>
-            handleOrderFromModal({
-              submissionType: 'Service Order',
-              service: project.category === 'Ecommerce' ? 'Ecommerce' : 'Web Design',
-              quantity: 1,
-              message: `I am interested in ordering a project similar to "${project.title}" (${project.category}). Please provide a quote and timeline.`,
-            })
-          }
-        />
+          {selectedProject && (
+            <ProjectModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+              onOrderSimilar={(project) =>
+                handleOrderFromModal({
+                  submissionType: 'Service Order',
+                  service: project.category === 'Ecommerce' ? 'Ecommerce' : 'Web Design',
+                  quantity: 1,
+                  message: `I am interested in ordering a project similar to "${project.title}" (${project.category}). Please provide a quote and timeline.`,
+                })
+              }
+            />
+          )}
 
-        <BlogModal
-          article={selectedArticle}
-          onClose={() => setSelectedArticle(null)}
-        />
+          {selectedArticle && (
+            <BlogModal
+              article={selectedArticle}
+              onClose={() => setSelectedArticle(null)}
+            />
+          )}
+        </Suspense>
 
       </div>
     </PortraitProvider>

@@ -30,9 +30,35 @@
     <meta name="twitter:image" content="https://sayrulislam.com/Sayrul%20Islam.png" />
 
     <!-- Google Web Fonts -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Instant Page Opening via Speculation Rules API (Prerender on hover + Prefetch) -->
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/api/*" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ],
+        "prefetch": [
+          {
+            "source": "list",
+            "urls": ["/", "/services", "/portfolio", "/about", "/contact"],
+            "eagerness": "eager"
+          }
+        ]
+      }
+    </script>
 
     <!-- Schema.org Structured Data (JSON-LD) -->
     <script type="application/ld+json">

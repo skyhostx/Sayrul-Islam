@@ -290,15 +290,29 @@ export const PortraitProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
+    const CACHE_KEY = 'sayrul_resolved_public_portrait';
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        if (cached !== '__none__') {
+          setPortraitUrlState(cached);
+          setIsCustom(true);
+        }
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
     // Automatically load photo if placed in the public/ folder
     const checkPublicImages = async () => {
       const candidates = [
-        '/Sayrul Islam.png', 
-        '/Sayrul%20Islam.png', 
+        '/Sayrul Islam.png',
+        '/Sayrul%20Islam.png',
         '/sayrul-portrait.png',
-        '/sayrul.png', 
-        '/sayrul-islam.png', 
-        '/profile.png'
+        '/sayrul.png',
+        '/sayrul-islam.png',
+        '/profile.png',
       ];
       for (const src of candidates) {
         try {
@@ -308,12 +322,22 @@ export const PortraitProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             if (ct.startsWith('image/')) {
               setPortraitUrlState(src);
               setIsCustom(true);
+              try {
+                sessionStorage.setItem(CACHE_KEY, src);
+              } catch {
+                // ignore
+              }
               return;
             }
           }
         } catch {
           // ignore
         }
+      }
+      try {
+        sessionStorage.setItem(CACHE_KEY, '__none__');
+      } catch {
+        // ignore
       }
     };
     checkPublicImages();
