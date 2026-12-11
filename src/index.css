@@ -79,6 +79,42 @@ main section:not(#hero) {
   animation: pulseGlow 8s ease-in-out infinite;
 }
 
+/* Subtle slow vertical code drift for DeveloperCodeBackground */
+@keyframes codeDriftUp {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes codeDriftDown {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.code-bg-drift-slow {
+  animation: codeDriftUp 68s linear infinite;
+  will-change: transform;
+}
+
+.code-bg-drift-reverse {
+  animation: codeDriftDown 76s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-bg-drift-slow,
+  .code-bg-drift-reverse {
+    animation: none;
+  }
+}
+
 /* ============================================================
    CUSTOM EXECUTIVE OBSIDIAN + AMBER CURSOR (Desktop Fine Pointer)
    ============================================================ */

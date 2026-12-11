@@ -1,19 +1,5 @@
 import React from 'react';
-import { 
-  X, 
-  Check, 
-  Clock, 
-  ExternalLink, 
-  MessageSquare, 
-  Share2, 
-  Heart, 
-  Calendar, 
-  User, 
-  ArrowRight, 
-  Layers,
-  Sparkles,
-  Zap
-} from 'lucide-react';
+import { X, Check, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ServiceItem, ProjectItem, BlogPost } from '../types';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
@@ -28,85 +14,73 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, on
   if (!service) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-8 shadow-2xl space-y-6"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg bg-[#111114] border border-zinc-800 p-6 sm:p-8 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-colors"
+          aria-label="Close modal"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="space-y-2 pr-8">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
-              Service {service.number}
-            </span>
-            <span className="text-xs text-slate-400 flex items-center gap-1 font-mono">
-              <Clock className="w-3.5 h-3.5" />
-              {service.turnaroundTime}
-            </span>
+          <div className="flex items-center gap-2.5 text-xs font-mono text-zinc-500">
+            <span className="text-emerald-400">Service {service.number}</span>
+            <span>&middot;</span>
+            <span className="tabular-nums">{service.turnaroundTime}</span>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white">
+          <h3 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-50">
             {service.title}
           </h3>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-zinc-400 leading-relaxed">
             {service.fullDescription}
           </p>
         </div>
 
-        {/* Deliverables List */}
-        <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
-          <h4 className="text-xs font-mono text-amber-400 uppercase tracking-wider font-bold">
-            Included Deliverables &amp; Output
+        {/* Deliverables */}
+        <div className="pt-5 border-t border-zinc-800/80 space-y-3">
+          <h4 className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
+            Deliverables &amp; Scope
           </h4>
-          <div className="space-y-2">
+          <ul className="space-y-2">
             {service.deliverables.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-xs text-slate-200">
+              <li key={idx} className="flex items-start gap-2.5 text-sm text-zinc-200">
                 <Check className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                 <span>{item}</span>
-              </div>
+              </li>
             ))}
+          </ul>
+        </div>
+
+        {/* Stack & Fit */}
+        <div className="pt-5 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+          <div className="space-y-1.5">
+            <span className="font-mono text-zinc-500 uppercase tracking-wider block">
+              Stack
+            </span>
+            <p className="font-mono text-zinc-300 leading-relaxed">
+              {service.technologies.join(' · ')}
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <span className="font-mono text-zinc-500 uppercase tracking-wider block">
+              Best suited for
+            </span>
+            <p className="text-zinc-300 leading-relaxed">{service.idealFor}</p>
           </div>
         </div>
 
-        {/* Tech Stack & Ideal For */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-            <span className="font-mono text-slate-400 block font-semibold">Technologies Utilized:</span>
-            <div className="flex flex-wrap gap-1">
-              {service.technologies.map((t, idx) => (
-                <span key={idx} className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-            <span className="font-mono text-slate-400 block font-semibold">Ideal For:</span>
-            <p className="text-slate-300">{service.idealFor}</p>
-          </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <a
-            href={`https://wa.me/8801788911722?text=Hi%20Sayrul,%20I%20would%20like%20to%20hire%20you%20for%20${encodeURIComponent(service.title)}.`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all"
-          >
-            <MessageSquare className="w-4 h-4 fill-slate-950" />
-            <span>Chat on WhatsApp (+8801788911722)</span>
-          </a>
-
+        {/* Actions */}
+        <div className="pt-5 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
           <a
             href="/contact"
             onClick={(e) => {
@@ -119,18 +93,26 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, on
                 window.location.assign('/contact');
               }
             }}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm transition-colors"
           >
-            <span>Order Service / Proposal</span>
+            <span>Order service / request quote</span>
             <ArrowRight className="w-4 h-4" />
           </a>
-        </div>
 
+          <a
+            href={`https://wa.me/8801788911722?text=Hi%20Sayrul,%20I%20would%20like%20to%20hire%20you%20for%20${encodeURIComponent(service.title)}.`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono transition-colors"
+          >
+            <span>WhatsApp</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
     </div>
   );
 };
-
 
 // --- PROJECT CASE STUDY MODAL ---
 interface ProjectModalProps {
@@ -143,22 +125,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
   if (!project) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-8 shadow-2xl space-y-6"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-[#111114] border border-zinc-800 p-6 sm:p-8 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors z-20"
+          className="absolute top-4 right-4 p-2 rounded-md bg-zinc-950/80 border border-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors z-20"
+          aria-label="Close modal"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Project Image Banner */}
-        <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+        {/* Clean Unobstructed Image */}
+        <div className="aspect-[16/9] rounded-md overflow-hidden bg-zinc-950 border border-zinc-800">
           <img
             src={project.image}
             alt={project.title}
@@ -166,69 +151,47 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute top-3 left-3">
-            <span className="px-3 py-1 rounded-md text-xs font-mono font-bold bg-slate-950/90 text-amber-300 border border-amber-500/30">
-              {project.category}
-            </span>
-          </div>
         </div>
 
-        {/* Header */}
-        <div className="space-y-2">
-          <div className="text-xs font-mono text-slate-400">
-            Client: <span className="text-white font-semibold">{project.client}</span> &bull; {project.year}
+        {/* Metadata & Narrative */}
+        <div className="space-y-2.5">
+          <div className="text-xs font-mono text-zinc-500">
+            {project.category} &middot; {project.client} &middot; {project.year}
           </div>
-          <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white">
+          <h3 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-50">
             {project.title}
           </h3>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
             {project.fullCaseStudy}
           </p>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+        {/* Inline Metrics Strip */}
+        <div className="grid grid-cols-3 gap-4 py-4 border-y border-zinc-800/80">
           {project.metrics.map((m, idx) => (
-            <div key={idx} className="text-center">
-              <div className="text-lg sm:text-xl font-mono font-extrabold text-amber-400">
+            <div key={idx}>
+              <div className="text-lg sm:text-xl font-mono font-semibold text-zinc-100 tabular-nums">
                 {m.value}
               </div>
-              <div className="text-[10px] sm:text-xs text-slate-400 uppercase tracking-tight">
+              <div className="text-[11px] text-zinc-500 mt-0.5">
                 {m.label}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Tech Stack */}
-        <div className="space-y-2">
-          <span className="text-xs font-mono text-slate-400 block uppercase">
-            Architectural Tech Stack:
+        {/* Stack */}
+        <div className="space-y-1.5">
+          <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider block">
+            Architecture &amp; Stack
           </span>
-          <div className="flex flex-wrap gap-2">
-            {project.techStack.map((tech, idx) => (
-              <span
-                key={idx}
-                className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-900 text-amber-300 border border-slate-700"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
+          <p className="text-xs sm:text-sm font-mono text-zinc-300">
+            {project.techStack.join(' · ')}
+          </p>
         </div>
 
         {/* Bottom Actions */}
-        <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <a
-            href={`https://wa.me/8801788911722?text=Hi%20Sayrul,%20I%20love%20the%20case%20study%20for%20"${encodeURIComponent(project.title)}".%20Can%20we%20discuss%20a%20similar%20project?`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md"
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Discuss on WhatsApp (+8801788911722)</span>
-          </a>
-
+        <div className="pt-5 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
           <a
             href="/contact"
             onClick={(e) => {
@@ -241,18 +204,94 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
                 window.location.assign('/contact');
               }
             }}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm transition-colors"
           >
-            <span>Order Similar Project</span>
-            <ArrowRight className="w-4 h-4 text-amber-400" />
+            <span>Build something similar</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+
+          <a
+            href={`https://wa.me/8801788911722?text=Hi%20Sayrul,%20I%20saw%20the%20case%20study%20for%20"${encodeURIComponent(project.title)}".%20Can%20we%20discuss%20a%20similar%20project?`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono transition-colors"
+          >
+            <span>Discuss on WhatsApp</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
-
       </div>
     </div>
   );
 };
 
+// Helper to cleanly render headings, paragraphs, lists, and fenced code blocks in BlogModal
+function renderArticleContent(content: string) {
+  const segments = content.trim().split(/(```[\s\S]*?```)/g);
+
+  return segments.map((segment, segIdx) => {
+    if (segment.startsWith('```') && segment.endsWith('```')) {
+      const firstNewline = segment.indexOf('\n');
+      const lang = firstNewline !== -1 ? segment.slice(3, firstNewline).trim() : 'code';
+      const code = firstNewline !== -1 ? segment.slice(firstNewline + 1, -3).trim() : segment.slice(3, -3).trim();
+
+      return (
+        <div
+          key={`code-${segIdx}`}
+          className="my-5 rounded-md overflow-hidden border border-zinc-800 bg-[#09090B]"
+        >
+          <div className="px-3.5 py-2 border-b border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <span>{lang || 'snippet'}</span>
+          </div>
+          <pre className="p-4 overflow-x-auto text-xs leading-relaxed font-mono text-zinc-200">
+            <code>{code}</code>
+          </pre>
+        </div>
+      );
+    }
+
+    const blocks = segment
+      .trim()
+      .split(/\n\n+/)
+      .filter(Boolean);
+
+    return blocks.map((block, bIdx) => {
+      const trimmed = block.trim();
+      if (trimmed.startsWith('### ')) {
+        return (
+          <h4 key={`${segIdx}-${bIdx}`} className="text-base sm:text-lg font-heading font-semibold text-zinc-100 pt-3">
+            {trimmed.replace(/^###\s+/, '')}
+          </h4>
+        );
+      }
+      if (trimmed.startsWith('## ')) {
+        return (
+          <h3 key={`${segIdx}-${bIdx}`} className="text-lg sm:text-xl font-heading font-bold text-zinc-50 pt-4">
+            {trimmed.replace(/^##\s+/, '')}
+          </h3>
+        );
+      }
+
+      const lines = trimmed.split('\n');
+      const isBulletList = lines.every((l) => /^(-|\d+\.)\s+/.test(l.trim()));
+      if (isBulletList) {
+        return (
+          <ul key={`${segIdx}-${bIdx}`} className="space-y-1.5 pl-4 list-disc text-sm text-zinc-300 leading-relaxed">
+            {lines.map((line, lIdx) => (
+              <li key={lIdx}>{line.trim().replace(/^(-|\d+\.)\s+/, '').replace(/\*\*/g, '')}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      return (
+        <p key={`${segIdx}-${bIdx}`} className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed">
+          {trimmed.replace(/\*\*/g, '')}
+        </p>
+      );
+    });
+  });
+}
 
 // --- BLOG ARTICLE MODAL ---
 interface BlogModalProps {
@@ -264,89 +303,75 @@ export const BlogModal: React.FC<BlogModalProps> = ({ article, onClose }) => {
   if (!article) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-10 shadow-2xl space-y-6"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-lg bg-[#111114] border border-zinc-800 p-6 sm:p-10 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-colors"
+          aria-label="Close article"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Article Meta */}
+        {/* Header */}
         <div className="space-y-3 pr-8">
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              {article.category}
-            </span>
-            <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {article.readTime}
-            </span>
-            <span className="text-xs text-slate-400 font-mono">
-              {article.date}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500">
+            <span className="text-emerald-400">{article.category}</span>
+            <span>&middot;</span>
+            <span>{article.date}</span>
+            <span>&middot;</span>
+            <span>{article.readTime}</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-white leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-50 leading-tight">
             {article.title}
           </h2>
 
-          <div className="flex items-center gap-3 pt-2">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 font-mono font-black text-xs flex items-center justify-center border border-amber-300/40 shadow-sm shrink-0">
-              SI
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white">Written by {article.author.name}</div>
-              <div className="text-[10px] text-slate-400">{article.author.role}</div>
-            </div>
+          <div className="text-xs font-mono text-zinc-400 pt-1">
+            By {article.author.name} &middot; {article.author.role}
           </div>
         </div>
 
-        {/* Article Body */}
-        <div className="prose prose-invert max-w-none text-slate-300 text-sm sm:text-base leading-relaxed space-y-4 pt-4 border-t border-slate-800">
-          <div className="p-4 rounded-xl bg-slate-900/80 border-l-4 border-amber-500 text-slate-300 italic text-sm">
+        {/* Summary & Parsed Technical Content */}
+        <div className="pt-5 border-t border-zinc-800/80 space-y-4">
+          <p className="text-sm sm:text-base text-zinc-200 leading-relaxed pb-4 border-b border-zinc-800/60">
             {article.excerpt}
-          </div>
+          </p>
 
-          <div className="space-y-4 whitespace-pre-line font-sans">
-            {article.content}
+          <div className="space-y-3">
+            {renderArticleContent(article.content)}
           </div>
         </div>
 
-        {/* Tags */}
-        <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-500">Tags:</span>
-          {article.tags.map((tag, idx) => (
-            <span key={idx} className="px-2.5 py-1 rounded bg-slate-900 text-slate-300 font-mono text-xs border border-slate-800">
-              #{tag}
-            </span>
+        {/* Unboxed Tags */}
+        <div className="pt-4 border-t border-zinc-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-500">
+          {article.tags.map((tag) => (
+            <span key={tag}>#{tag}</span>
           ))}
         </div>
 
-        {/* Bottom CTA */}
-        <div className="pt-4 border-t border-slate-800 bg-slate-950/60 -mx-6 -mb-6 sm:-mx-10 sm:-mb-10 p-6 rounded-b-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-bold text-white">Need help implementing these optimizations?</div>
-            <div className="text-[11px] text-slate-400">Sayrul Islam is available for consulting and full buildout.</div>
+        {/* Quiet Consult Footer */}
+        <div className="pt-5 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-xs text-zinc-400">
+            Need help implementing these optimizations on your stack?
           </div>
-
           <a
             href={PERSONAL_INFO.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md"
+            className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Consult on WhatsApp</span>
+            <span>Discuss on WhatsApp</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
-
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#090D16]">
+    <div className="min-h-screen bg-transparent">
       {/* Page Header */}
       <PageHeader
         badge="Founder Story & Core Values"
@@ -52,7 +52,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Core Engineering Values */}
-      <section className="py-16 md:py-24 bg-[#060911] border-y border-slate-800/80">
+      <section className="py-16 md:py-24 bg-[#060911]/65 border-y border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-mono uppercase tracking-widest text-amber-400">

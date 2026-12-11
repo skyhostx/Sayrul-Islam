@@ -487,12 +487,12 @@ export const TESTIMONIALS: TestimonialItem[] = [
     role: 'Founder & CEO',
     company: 'Apex Digital Brands',
     country: 'United States',
-    countryFlag: '🇺🇸',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&fm=webp&q=75',
-    content: 'Sayrul Islam transformed our outdated online store into a modern powerhouse. Our page speed increased from 4.2s to under 0.9s, and our sales conversion jumped by over 140% within the first month. Incredible communication, deep technical knowledge, and delivered right on schedule.',
+    countryFlag: 'US',
+    avatar: 'DR',
+    content: 'Sayrul Islam transformed our outdated online store into a modern powerhouse. Our page speed increased from 4.2s to under 0.9s, and our sales conversion jumped by over 140% within the first month. Clear communication, deep technical knowledge, and delivered right on schedule.',
     rating: 5,
     projectType: 'Ecommerce Development & Speed Optimization',
-    outcome: '+142% Conversion Rate Boost'
+    outcome: '+142% Conversion Rate'
   },
   {
     id: 't-2',
@@ -500,12 +500,12 @@ export const TESTIMONIALS: TestimonialItem[] = [
     role: 'Product Director',
     company: 'FinVibe Technologies',
     country: 'United Kingdom',
-    countryFlag: '🇬🇧',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=96&h=96&fit=crop&fm=webp&q=75',
-    content: 'Working with Sayrul was one of the smoothest agency experiences we have had. He possesses that rare combination of elite UI/UX design sense paired with clean, modular full-stack code. His attention to detail in responsive layouts and performance is world-class.',
+    countryFlag: 'UK',
+    avatar: 'ER',
+    content: 'Working with Sayrul was one of the smoothest engineering experiences we have had. He combines sharp UI/UX judgment with clean, modular full-stack code. His attention to responsive layouts and runtime performance is top-tier.',
     rating: 5,
     projectType: 'SaaS Dashboard UI/UX & Web Application',
-    outcome: 'Completed 4 days ahead of deadline'
+    outcome: 'Shipped 4 days early'
   },
   {
     id: 't-3',
@@ -513,12 +513,12 @@ export const TESTIMONIALS: TestimonialItem[] = [
     role: 'Marketing Lead',
     company: 'Nova Growth Labs',
     country: 'Australia',
-    countryFlag: '🇦🇺',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&h=96&fit=crop&fm=webp&q=75',
-    content: 'Sayrul built a high-converting landing page for our new software launch. We achieved a 99/100 Google PageSpeed score, and our paid ad campaign generated more than double the leads of our previous benchmark. Highly recommended!',
+    countryFlag: 'AU',
+    avatar: 'MV',
+    content: 'Sayrul built a high-converting landing page for our software launch. We hit a 99/100 Google PageSpeed score, and our paid ad campaign generated more than double the leads of our previous benchmark.',
     rating: 5,
-    projectType: 'High-Impact Landing Page & SEO',
-    outcome: '99/100 Google PageSpeed'
+    projectType: 'Landing Page & Technical SEO',
+    outcome: '99/100 PageSpeed'
   },
   {
     id: 't-4',
@@ -526,12 +526,12 @@ export const TESTIMONIALS: TestimonialItem[] = [
     role: 'Managing Partner',
     company: 'Gulf Horizon Properties',
     country: 'United Arab Emirates',
-    countryFlag: '🇦🇪',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&h=96&fit=crop&fm=webp&q=75',
-    content: 'Sayrul Islam delivered our real estate portal flawlessly. His custom WordPress and PHP solutions are robust, clean, and extremely easy for our internal team to manage. Plus, his direct WhatsApp communication made collaboration effortless.',
+    countryFlag: 'UAE',
+    avatar: 'TA',
+    content: 'Sayrul delivered our real estate portal cleanly and reliably. His custom WordPress and PHP architecture is fast, maintainable, and straightforward for our internal team to manage, with direct WhatsApp communication throughout.',
     rating: 5,
-    projectType: 'Custom WordPress & CMS Web App',
-    outcome: 'Zero bugs post-launch'
+    projectType: 'Custom WordPress & PHP Portal',
+    outcome: 'Zero post-launch bugs'
   }
 ];
 

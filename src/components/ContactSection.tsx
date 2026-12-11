@@ -179,7 +179,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
   return (
     <section
       id="contact"
-      className="py-24 bg-[#0D1322] relative border-t border-slate-800/80"
+      className="py-24 bg-[#0D1322]/55 relative border-t border-slate-800/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         

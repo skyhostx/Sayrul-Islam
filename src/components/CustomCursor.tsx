@@ -11,7 +11,6 @@ const TEXT_SELECTOR =
 export const CustomCursor: React.FC = () => {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,8 +24,6 @@ export const CustomCursor: React.FC = () => {
     let mouseY = -100;
     let ringX = -100;
     let ringY = -100;
-    let glowX = -100;
-    let glowY = -100;
     let isVisible = false;
     let isPressed = false;
     let variant: CursorVariant = 'default';
@@ -35,14 +32,11 @@ export const CustomCursor: React.FC = () => {
 
     const dot = dotRef.current;
     const ring = ringRef.current;
-    const glow = glowRef.current;
     const ripple = rippleRef.current;
 
-    if (!dot || !ring || !glow) return;
+    if (!dot || !ring) return;
 
     const applyVariantStyles = () => {
-      if (!dot || !ring) return;
-
       ring.dataset.variant = variant;
       ring.dataset.pressed = isPressed ? 'true' : 'false';
       dot.dataset.variant = variant;
@@ -55,7 +49,6 @@ export const CustomCursor: React.FC = () => {
         document.documentElement.classList.add('custom-cursor-active');
         dot.style.opacity = '1';
         ring.style.opacity = '1';
-        glow.style.opacity = '1';
       }
     };
 
@@ -65,7 +58,6 @@ export const CustomCursor: React.FC = () => {
         document.documentElement.classList.remove('custom-cursor-active');
         dot.style.opacity = '0';
         ring.style.opacity = '0';
-        glow.style.opacity = '0';
       }
     };
 
@@ -77,30 +69,20 @@ export const CustomCursor: React.FC = () => {
     };
 
     const tick = () => {
-      // High-responsiveness smoothing so cursor feels ultra-fast and silky
-      const ringEase = 0.24;
-      const glowEase = 0.14;
-
+      const ringEase = 0.28;
       ringX += (mouseX - ringX) * ringEase;
       ringY += (mouseY - ringY) * ringEase;
-      glowX += (mouseX - glowX) * glowEase;
-      glowY += (mouseY - glowY) * glowEase;
 
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-      glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) translate(-50%, -50%)`;
 
-      // Continue loop while moving/catching up; pause when settled to save CPU/battery
-      const dx = Math.abs(mouseX - glowX);
-      const dy = Math.abs(mouseY - glowY);
+      const dx = Math.abs(mouseX - ringX);
+      const dy = Math.abs(mouseY - ringY);
       if (dx > 0.15 || dy > 0.15) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         ringX = mouseX;
         ringY = mouseY;
-        glowX = mouseX;
-        glowY = mouseY;
         ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-        glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) translate(-50%, -50%)`;
         rafId = null;
       }
     };
@@ -120,17 +102,12 @@ export const CustomCursor: React.FC = () => {
       mouseX = e.clientX;
       mouseY = e.clientY;
 
-      // Snap immediately on first entrance so cursor never flies in from offscreen
       if (!isVisible) {
         ringX = mouseX;
         ringY = mouseY;
-        glowX = mouseX;
-        glowY = mouseY;
         ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-        glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) translate(-50%, -50%)`;
       }
 
-      // Zero-latency dot position update
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
 
       const nextVariant = detectVariant(e.target);
@@ -148,12 +125,10 @@ export const CustomCursor: React.FC = () => {
       isPressed = true;
       applyVariantStyles();
 
-      // Trigger crisp golden click ripple
       if (ripple) {
         ripple.style.left = `${e.clientX}px`;
         ripple.style.top = `${e.clientY}px`;
         ripple.classList.remove('cursor-ripple-burst');
-        // Force reflow for instant replay on rapid clicks
         void ripple.offsetWidth;
         ripple.classList.add('cursor-ripple-burst');
 
@@ -162,7 +137,7 @@ export const CustomCursor: React.FC = () => {
         }
         rippleTimeout = window.setTimeout(() => {
           ripple.classList.remove('cursor-ripple-burst');
-        }, 420);
+        }, 360);
       }
     };
 
@@ -197,14 +172,6 @@ export const CustomCursor: React.FC = () => {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
-      {/* Subtle Ambient Spotlight Aura */}
-      <div
-        ref={glowRef}
-        className="custom-cursor-glow"
-        style={{ opacity: 0 }}
-      />
-
-      {/* Fluid Magnetic Outer Ring */}
       <div
         ref={ringRef}
         data-variant="default"
@@ -212,8 +179,6 @@ export const CustomCursor: React.FC = () => {
         className="custom-cursor-ring"
         style={{ opacity: 0 }}
       />
-
-      {/* Zero-Latency Core Precision Dot */}
       <div
         ref={dotRef}
         data-variant="default"
@@ -221,8 +186,6 @@ export const CustomCursor: React.FC = () => {
         className="custom-cursor-dot"
         style={{ opacity: 0 }}
       />
-
-      {/* Click Ripple Burst */}
       <div
         ref={rippleRef}
         className="custom-cursor-ripple"

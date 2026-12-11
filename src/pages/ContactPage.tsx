@@ -15,7 +15,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   onNavigate,
 }) => {
   return (
-    <div className="min-h-screen bg-[#090D16]">
+    <div className="min-h-screen bg-transparent">
       {/* Page Header */}
       <PageHeader
         badge="Direct Inquiry • Fast Response"
@@ -27,7 +27,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       />
 
       {/* Direct Contact Methods Bar */}
-      <section className="py-10 bg-[#060911] border-b border-slate-800/80">
+      <section className="py-10 bg-[#060911]/65 border-b border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
