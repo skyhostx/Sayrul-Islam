@@ -9,6 +9,7 @@ import { ContactPage } from './pages/ContactPage';
 import { ServiceModal, ProjectModal, BlogModal } from './components/Modals';
 import { ServiceItem, ProjectItem, BlogPost, PageRoute } from './types';
 import { PortraitProvider } from './context/PortraitContext';
+import { savePendingOrderDraft, PendingOrderDraft } from './utils/emailService';
 
 export default function App() {
   const getPageFromLocation = (): PageRoute => {
@@ -96,21 +97,39 @@ export default function App() {
     }
   }, [currentPage]);
 
+  // Trigger a guaranteed full browser reload on every page link or logo click
   const handleNavigate = (page: PageRoute) => {
-    setCurrentPage(page);
     const targetPath = page === 'home' ? '/' : `/${page}`;
-    try {
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ page }, '', targetPath);
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+    if (currentPath === targetPath) {
+      if (window.location.hash || window.location.search) {
+        try {
+          window.history.replaceState(null, '', targetPath);
+        } catch {
+          // ignore
+        }
       }
-    } catch {
-      window.location.hash = page === 'home' ? '' : `#/${page}`;
+      window.location.reload();
+    } else {
+      window.location.assign(targetPath);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleApplyEstimate = (summaryText: string) => {
+  const handleApplyEstimate = (summaryText: string, draft?: PendingOrderDraft) => {
+    savePendingOrderDraft({
+      submissionType: 'Cost Estimate Order',
+      message: summaryText,
+      ...draft,
+    });
     setFormInitialMessage(summaryText);
+    handleNavigate('contact');
+  };
+
+  const handleOrderFromModal = (draft: PendingOrderDraft) => {
+    savePendingOrderDraft(draft);
+    setSelectedService(null);
+    setSelectedProject(null);
     handleNavigate('contact');
   };
 
@@ -173,11 +192,27 @@ export default function App() {
         <ServiceModal
           service={selectedService}
           onClose={() => setSelectedService(null)}
+          onOrderService={(service) =>
+            handleOrderFromModal({
+              submissionType: 'Service Order',
+              service: service.title,
+              quantity: 1,
+              message: `I would like to order the "${service.title}" service (${service.turnaroundTime}). Please share the timeline and next steps.`,
+            })
+          }
         />
 
         <ProjectModal
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
+          onOrderSimilar={(project) =>
+            handleOrderFromModal({
+              submissionType: 'Service Order',
+              service: project.category === 'Ecommerce' ? 'Ecommerce' : 'Web Design',
+              quantity: 1,
+              message: `I am interested in ordering a project similar to "${project.title}" (${project.category}). Please provide a quote and timeline.`,
+            })
+          }
         />
 
         <BlogModal

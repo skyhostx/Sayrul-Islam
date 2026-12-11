@@ -37,10 +37,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   const handleLinkClick = (e: React.MouseEvent, page: PageRoute) => {
+    // Allow browser default for new-tab / middle-click shortcuts
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     e.preventDefault();
-    onNavigate(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setMobileMenuOpen(false);
+    onNavigate(page);
   };
 
   return (
@@ -54,8 +57,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo using user's official header logo */}
-        <button
-          type="button"
+        <a
+          href="/"
           id="nav-logo"
           onClick={(e) => handleLinkClick(e, 'home')}
           className="flex items-center gap-3 group focus:outline-none py-1 text-left"
@@ -65,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse"></span>
             Available
           </span>
-        </button>
+        </a>
 
         {/* Desktop Navigation Links */}
         <nav id="desktop-nav" className="hidden lg:flex items-center gap-1 xl:gap-2">
@@ -104,15 +107,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
 
           {/* Hire Me / Quote CTA */}
-          <button
-            type="button"
+          <a
+            href="/contact"
             id="nav-cta-btn"
             onClick={(e) => handleLinkClick(e, 'contact')}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-md shadow-amber-500/20 transition-all duration-200 hover:-translate-y-0.5"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Start a Project</span>
-          </button>
+          </a>
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -177,14 +180,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <MessageSquare className="w-4 h-4" />
               Chat on WhatsApp ({PERSONAL_INFO.whatsappDisplay})
             </a>
-            <button
-              type="button"
+            <a
+              href="/contact"
               onClick={(e) => handleLinkClick(e, 'contact')}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 text-slate-950 text-sm font-bold shadow-lg shadow-amber-500/20"
             >
               <span>Get Free Quote / Contact</span>
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
       )}

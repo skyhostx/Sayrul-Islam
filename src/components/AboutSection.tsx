@@ -140,7 +140,7 @@ export const AboutSection: React.FC = () => {
                 <span>Chat with Sayrul on WhatsApp</span>
               </a>
               <a
-                href="#contact"
+                href="/contact"
                 className="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white underline underline-offset-4"
               >
                 Send Email Inquiry &rarr;

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
   MessageSquare, 
-  Phone, 
   Mail, 
   Globe, 
   Send, 
@@ -9,35 +8,94 @@ import {
   Check, 
   Clock, 
   ShieldCheck, 
-  Sparkles, 
   ChevronDown, 
   ChevronUp,
-  MapPin
+  MapPin,
+  CreditCard,
+  ShoppingBag,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { PERSONAL_INFO, FAQS, SERVICES } from '../data/portfolioData';
+import {
+  PAYMENT_METHODS,
+  WEBSITE_NAME,
+  WEBSITE_URL,
+  SubmissionType,
+  OrderSummaryPayload,
+  consumePendingOrderDraft,
+  generateOrderId,
+  formatOrderTimestamp,
+  sendOrderSummaryEmail,
+  buildMailtoFallbackUrl,
+} from '../utils/emailService';
 
 interface ContactSectionProps {
   initialMessage?: string;
 }
 
+const SERVICE_OPTIONS_LIST = [
+  ...SERVICES.map((s) => s.title),
+  'High-Impact Landing Page',
+  'Custom Brand Website',
+  'UI/UX Design & Prototyping',
+  'Full-Stack E-Commerce Store',
+  'SEO & Speed Optimization',
+  'Full Web Analysis & Audit',
+  'Full Stack Custom Application',
+  'Other / General Consultation',
+];
+
+const BUDGET_PRESETS = [
+  'Under $500',
+  '$500 - $1,500',
+  '$1,500 - $3,500',
+  '$3,500+',
+];
+
 export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage = '' }) => {
+  const [submissionType, setSubmissionType] = useState<SubmissionType>('Service Order');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     service: 'Web Design',
+    quantity: 1,
+    unitLabel: 'Project / Package',
     budget: '$500 - $1,500',
-    message: initialMessage
+    paymentMethod: 'bKash',
+    paymentReference: '',
+    message: initialMessage,
   });
 
   useEffect(() => {
+    const draft = consumePendingOrderDraft();
+    if (draft) {
+      if (draft.submissionType) {
+        setSubmissionType(draft.submissionType);
+      }
+      setFormData((prev) => ({
+        ...prev,
+        service: draft.service || prev.service,
+        quantity: draft.quantity && draft.quantity > 0 ? draft.quantity : prev.quantity,
+        unitLabel: draft.unitLabel || prev.unitLabel,
+        budget: draft.budget || prev.budget,
+        message: draft.message || prev.message,
+      }));
+    }
+  }, []);
+
+  useEffect(() => {
     if (initialMessage) {
-      setFormData(prev => ({ ...prev, message: initialMessage }));
+      setFormData((prev) => ({ ...prev, message: initialMessage }));
     }
   }, [initialMessage]);
 
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedOrder, setSubmittedOrder] = useState<OrderSummaryPayload | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [failedPayload, setFailedPayload] = useState<OrderSummaryPayload | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const copyToClipboard = (text: string, type: string) => {
@@ -60,16 +118,63 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 800);
+    setSubmitError(null);
+    setFailedPayload(null);
+
+    const payload: OrderSummaryPayload = {
+      orderId: generateOrderId(),
+      websiteName: WEBSITE_NAME,
+      websiteUrl: WEBSITE_URL,
+      submissionType,
+      customerName: formData.name.trim(),
+      customerEmail: formData.email.trim(),
+      customerPhone: formData.phone.trim(),
+      orderedItem: formData.service,
+      quantity: `${formData.quantity} (${formData.unitLabel})`,
+      totalAmount: formData.budget.trim() || 'To Be Quoted',
+      paymentMethod: formData.paymentMethod,
+      paymentReference: formData.paymentReference.trim(),
+      orderDetails: formData.message.trim(),
+      sourcePage: typeof window !== 'undefined' ? window.location.href : WEBSITE_URL,
+      submittedAt: formatOrderTimestamp(),
+    };
+
+    const result = await sendOrderSummaryEmail(payload);
+    setIsSubmitting(false);
+
+    if (result.success) {
+      setSubmittedOrder(payload);
+    } else {
+      setFailedPayload(payload);
+      setSubmitError(
+        result.error ||
+          'We could not send your order summary automatically. Please try again or send directly via email.'
+      );
+    }
   };
+
+  const handleResetForm = () => {
+    setSubmittedOrder(null);
+    setSubmitError(null);
+    setFailedPayload(null);
+    setFormData((prev) => ({
+      ...prev,
+      quantity: 1,
+      unitLabel: 'Project / Package',
+      paymentReference: '',
+      message: '',
+    }));
+  };
+
+  // Ensure current selected service is always present in dropdown options
+  const availableServices = SERVICE_OPTIONS_LIST.includes(formData.service)
+    ? SERVICE_OPTIONS_LIST
+    : [formData.service, ...SERVICE_OPTIONS_LIST];
 
   return (
     <section
@@ -85,11 +190,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
           </div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-white tracking-tight">
-            Start Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">Project</span> Today
+            Start Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">Project</span> or Place an Order
           </h2>
           
           <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-            Ready to build a minimal, fast, and conversion-focused web presence? Reach out directly via WhatsApp for instant reply or send an inquiry below.
+            Ready to build a minimal, fast, and conversion-focused web presence? Reach out directly via WhatsApp or submit your order and project brief below.
           </p>
         </div>
 
@@ -212,52 +317,140 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                 <Clock className="w-4 h-4 text-amber-400" />
                 <span>Proposal &amp; Wireframe within 24 Hours</span>
               </div>
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-sky-400" />
+                <span>Supports bKash, Nagad, Bank, Stripe, PayPal, Wise &amp; Payoneer</span>
+              </div>
             </div>
 
           </div>
 
-          {/* Right Column: Interactive Contact Form */}
+          {/* Right Column: Interactive Order & Contact Form */}
           <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl">
-            {submitted ? (
-              <div className="py-12 text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg">
-                  <Check className="w-8 h-8 stroke-[3]" />
+            {submittedOrder ? (
+              <div className="py-6 space-y-6">
+                <div className="text-center space-y-3">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg">
+                    <Check className="w-8 h-8 stroke-[3]" />
+                  </div>
+                  <h3 className="text-2xl font-heading font-bold text-white">
+                    {submittedOrder.submissionType} Submitted!
+                  </h3>
+                  <p className="text-sm text-slate-300 max-w-md mx-auto">
+                    Thank you, <strong className="text-white">{submittedOrder.customerName}</strong>. Your complete order summary has been sent to our team, and Sayrul Islam will follow up within 24 hours.
+                  </p>
                 </div>
-                <h3 className="text-2xl font-heading font-bold text-white">
-                  Inquiry Received!
-                </h3>
-                <p className="text-sm text-slate-300 max-w-md mx-auto">
-                  Thank you, <strong className="text-white">{formData.name}</strong>. Sayrul Islam will review your project details and respond via email within 24 hours.
-                </p>
-                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+
+                {/* Order Summary Receipt */}
+                <div className="p-5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
+                    <span className="font-mono text-amber-400 font-bold uppercase tracking-wider">
+                      Order Summary Receipt
+                    </span>
+                    <span className="font-mono text-slate-400">{submittedOrder.orderId}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-400">Website:</span>
+                    <span className="text-white font-semibold text-right">{submittedOrder.websiteName}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-400">Ordered Service:</span>
+                    <span className="text-amber-300 font-semibold text-right">{submittedOrder.orderedItem}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-400">Quantity / Scope:</span>
+                    <span className="text-slate-200 font-mono text-right">{submittedOrder.quantity}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-400">Amount / Budget:</span>
+                    <span className="text-emerald-400 font-mono font-bold text-right">{submittedOrder.totalAmount}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-400">Payment Method:</span>
+                    <span className="text-slate-200 font-semibold text-right">{submittedOrder.paymentMethod}</span>
+                  </div>
+                  {submittedOrder.paymentReference && (
+                    <div className="flex justify-between gap-4">
+                      <span className="text-slate-400">Payment Ref / TrxID:</span>
+                      <span className="text-slate-200 font-mono text-right">{submittedOrder.paymentReference}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a
-                    href={`https://wa.me/8801788911722?text=Hi%20Sayrul,%20I%20just%20submitted%20a%20form%20inquiry%20on%20sayrulislam.com%20for%20${encodeURIComponent(formData.service)}.`}
+                    href={`https://wa.me/8801788911722?text=${encodeURIComponent(
+                      `Hi Sayrul, I just submitted ${submittedOrder.submissionType} (${submittedOrder.orderId}) on sayrulislam.com:\n- Service: ${submittedOrder.orderedItem}\n- Quantity: ${submittedOrder.quantity}\n- Budget/Amount: ${submittedOrder.totalAmount}\n- Payment Method: ${submittedOrder.paymentMethod}`
+                    )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>Follow-up on WhatsApp for Priority</span>
+                    <span>Confirm on WhatsApp for Priority</span>
                   </a>
                   <button
                     type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="text-xs text-slate-400 underline font-mono"
+                    onClick={handleResetForm}
+                    className="text-xs text-slate-400 hover:text-white underline font-mono"
                   >
-                    Send Another Message
+                    Submit Another Request
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                  <h3 className="text-lg font-heading font-bold text-white">
-                    Send a Project Inquiry
-                  </h3>
-                  <span className="text-xs font-mono text-amber-400">
-                    Free Consultation
-                  </span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                  <div>
+                    <h3 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                      <ShoppingBag className="w-4 h-4 text-amber-400" />
+                      <span>Order a Service / Send Inquiry</span>
+                    </h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Complete summary is emailed instantly upon submission
+                    </p>
+                  </div>
+
+                  {/* Mode Switcher */}
+                  <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 self-start sm:self-auto">
+                    {(['Service Order', 'Project Inquiry'] as SubmissionType[]).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setSubmissionType(mode)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                          submissionType === mode || (mode === 'Service Order' && submissionType === 'Cost Estimate Order')
+                            ? 'bg-amber-500 text-slate-950 shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {mode === 'Service Order' ? 'Place Order' : 'Inquiry'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {/* Error Alert with Mailto Fallback */}
+                {submitError && (
+                  <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 space-y-2.5">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-semibold text-rose-300">Automatic email delivery encountered an issue</p>
+                        <p className="text-rose-200/80 mt-0.5">{submitError}</p>
+                      </div>
+                    </div>
+                    {failedPayload && (
+                      <a
+                        href={buildMailtoFallbackUrl(failedPayload)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/30 font-semibold transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Send Order Summary via Email App</span>
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 {/* Name & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -290,55 +483,135 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                   </div>
                 </div>
 
-                {/* Service Selection & Budget */}
+                {/* Phone & Service Selection */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-mono text-slate-300 mb-1.5">
-                      Interested Service
+                      WhatsApp / Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="+8801XXXXXXXXX"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Service / Item Ordered *
                     </label>
                     <select
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-amber-500/60"
                     >
-                      {SERVICES.map((s) => (
-                        <option key={s.id} value={s.title}>
-                          {s.title}
+                      {availableServices.map((serviceName) => (
+                        <option key={serviceName} value={serviceName}>
+                          {serviceName}
                         </option>
                       ))}
-                      <option value="Full Stack Custom Application">Full Stack Custom Application</option>
-                      <option value="Other / General Consultation">Other / General Consultation</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Quantity & Order Amount / Budget */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Quantity / Units *
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        required
+                        value={formData.quantity}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            quantity: Math.max(1, parseInt(e.target.value, 10) || 1),
+                          })
+                        }
+                        className="w-24 px-3 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-amber-500/60"
+                      />
+                      <input
+                        type="text"
+                        value={formData.unitLabel}
+                        onChange={(e) => setFormData({ ...formData, unitLabel: e.target.value })}
+                        placeholder="e.g. Package / Pages"
+                        className="flex-1 px-3 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Order Amount / Budget (USD) *
+                    </label>
+                    <input
+                      type="text"
+                      list="order-budget-presets"
+                      required
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                      placeholder="e.g. $500 USD or $500 - $1,500"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                    <datalist id="order-budget-presets">
+                      {BUDGET_PRESETS.map((preset) => (
+                        <option key={preset} value={preset} />
+                      ))}
+                    </datalist>
+                  </div>
+                </div>
+
+                {/* Payment Method & Optional Reference */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1.5">
+                      Payment Method *
+                    </label>
+                    <select
+                      value={formData.paymentMethod}
+                      onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-amber-500/60"
+                    >
+                      {PAYMENT_METHODS.map((method) => (
+                        <option key={method} value={method}>
+                          {method}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-mono text-slate-300 mb-1.5">
-                      Approximate Budget (USD)
+                      Transaction ID / Payment Note (Optional)
                     </label>
-                    <select
-                      value={formData.budget}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-amber-500/60"
-                    >
-                      <option value="Under $500">&lt; $500 (Small Task / Audit)</option>
-                      <option value="$500 - $1,500">$500 - $1,500 (Landing Page / Web Design)</option>
-                      <option value="$1,500 - $3,500">$1,500 - $3,500 (Ecommerce / Full Website)</option>
-                      <option value="$3,500+">$3,500+ (Complex Custom SaaS / Platform)</option>
-                    </select>
+                    <input
+                      type="text"
+                      value={formData.paymentReference}
+                      onChange={(e) => setFormData({ ...formData, paymentReference: e.target.value })}
+                      placeholder="TrxID, Last 4 digits, or Invoice request"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
                   </div>
                 </div>
 
                 {/* Message */}
                 <div>
                   <label className="block text-xs font-mono text-slate-300 mb-1.5">
-                    Project Details &amp; Requirements *
+                    Project / Order Details &amp; Requirements *
                   </label>
                   <textarea
-                    rows={5}
+                    rows={4}
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Describe your project, target audience, preferred timeline, reference websites..."
+                    placeholder="Describe your order, website goals, preferred timeline, reference links..."
                     className="w-full px-3.5 py-2.5 text-sm bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60 leading-relaxed font-sans"
                   />
                 </div>
@@ -350,11 +623,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                   className="w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
-                    <span>Sending Inquiry...</span>
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending Order Summary...</span>
+                    </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Send Project Request</span>
+                      <span>
+                        {submissionType === 'Project Inquiry'
+                          ? 'Send Project Request'
+                          : 'Confirm & Submit Order'}
+                      </span>
                     </>
                   )}
                 </button>

@@ -3,12 +3,13 @@ import { PageHeader } from '../components/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
 import { EstimatorSection } from '../components/EstimatorSection';
 import { ServiceItem, PageRoute } from '../types';
+import { PendingOrderDraft } from '../utils/emailService';
 import { FAQS, PERSONAL_INFO } from '../data/portfolioData';
 import { ShieldCheck, Zap, RefreshCw, Layers, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react';
 
 interface ServicesPageProps {
   onSelectService: (service: ServiceItem) => void;
-  onApplyEstimate: (summary: string) => void;
+  onApplyEstimate: (summary: string, draft?: PendingOrderDraft) => void;
   onNavigate: (page: PageRoute) => void;
 }
 
@@ -102,10 +103,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
 
       {/* Interactive Scope & Cost Calculator */}
       <div className="py-6">
-        <EstimatorSection onApplyEstimateToForm={(summary) => {
-          onApplyEstimate(summary);
-          onNavigate('contact');
-        }} />
+        <EstimatorSection onApplyEstimateToForm={onApplyEstimate} />
       </div>
 
       {/* Services FAQ Accordion */}
@@ -159,14 +157,18 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               <MessageSquare className="w-4 h-4" />
               <span>Discuss on WhatsApp</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('contact');
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 text-white border border-slate-700 hover:border-amber-400 font-semibold text-sm transition-all"
             >
               <span>Submit Project Inquiry</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
       </section>

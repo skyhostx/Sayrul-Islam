@@ -21,9 +21,10 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 interface ServiceModalProps {
   service: ServiceItem | null;
   onClose: () => void;
+  onOrderService?: (service: ServiceItem) => void;
 }
 
-export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose }) => {
+export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, onOrderService }) => {
   if (!service) return null;
 
   return (
@@ -107,11 +108,20 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose }) 
           </a>
 
           <a
-            href="#contact"
-            onClick={onClose}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md"
+            href="/contact"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              if (onOrderService) {
+                onOrderService(service);
+              } else {
+                onClose();
+                window.location.assign('/contact');
+              }
+            }}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-colors"
           >
-            <span>Request Custom Proposal</span>
+            <span>Order Service / Proposal</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
@@ -126,9 +136,10 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose }) 
 interface ProjectModalProps {
   project: ProjectItem | null;
   onClose: () => void;
+  onOrderSimilar?: (project: ProjectItem) => void;
 }
 
-export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
+export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, onOrderSimilar }) => {
   if (!project) return null;
 
   return (
@@ -218,11 +229,20 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           </a>
 
           <a
-            href="#contact"
-            onClick={onClose}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold"
+            href="/contact"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              if (onOrderSimilar) {
+                onOrderSimilar(project);
+              } else {
+                onClose();
+                window.location.assign('/contact');
+              }
+            }}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-colors"
           >
-            <span>Inquire for Similar Project</span>
+            <span>Order Similar Project</span>
             <ArrowRight className="w-4 h-4 text-amber-400" />
           </a>
         </div>

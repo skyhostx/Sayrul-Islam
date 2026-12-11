@@ -1,19 +1,29 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Calculator, 
   Check, 
   MessageSquare, 
   Clock, 
-  Sparkles, 
-  ShieldAlert, 
-  Send, 
-  Layers, 
-  DollarSign 
+  Send,
+  ShoppingCart,
+  X,
+  Loader2,
+  AlertCircle,
+  Mail
 } from 'lucide-react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import {
+  PAYMENT_METHODS,
+  WEBSITE_NAME,
+  WEBSITE_URL,
+  PendingOrderDraft,
+  OrderSummaryPayload,
+  generateOrderId,
+  formatOrderTimestamp,
+  sendOrderSummaryEmail,
+  buildMailtoFallbackUrl,
+} from '../utils/emailService';
 
 interface EstimatorSectionProps {
-  onApplyEstimateToForm?: (summaryText: string) => void;
+  onApplyEstimateToForm?: (summaryText: string, draft?: PendingOrderDraft) => void;
 }
 
 interface ServiceOption {
@@ -47,6 +57,22 @@ export const EstimatorSection: React.FC<EstimatorSectionProps> = ({ onApplyEstim
   const [pageCount, setPageCount] = useState<number>(5);
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['speed', 'seo']);
   const [timelineSpeed, setTimelineSpeed] = useState<'standard' | 'express' | 'rush'>('standard');
+
+  // Direct quick order modal state
+  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [orderForm, setOrderForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    packageQuantity: 1,
+    paymentMethod: 'bKash',
+    paymentReference: '',
+    notes: '',
+  });
+  const [isSendingOrder, setIsSendingOrder] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<OrderSummaryPayload | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [failedOrderPayload, setFailedOrderPayload] = useState<OrderSummaryPayload | null>(null);
 
   const selectedService = useMemo(() => {
     return SERVICE_OPTIONS.find(s => s.id === selectedServiceId) || SERVICE_OPTIONS[0];
@@ -96,25 +122,78 @@ export const EstimatorSection: React.FC<EstimatorSectionProps> = ({ onApplyEstim
     const addonNames = selectedAddons.map(id => ADDONS.find(a => a.id === id)?.label).filter(Boolean).join(', ');
     return `Hi Sayrul, I generated an estimate on sayrulislam.com:
 - Service: ${selectedService.name}
-- Page Count: ${pageCount} pages
+- Page Count: ${selectedService.id === 'landing-page' ? 1 : pageCount} pages
 - Add-ons: ${addonNames || 'None'}
 - Urgency: ${timelineSpeed.toUpperCase()}
 - Estimated Budget: ~$${calculation.price} USD (${calculation.days} business days)
 Let's discuss my project requirements!`;
   };
 
-  const handleWhatsAppSend = () => {
-    const text = encodeURIComponent(generateSummaryText());
-    window.open(`https://wa.me/8801788911722?text=${text}`, '_blank');
-  };
+  const whatsappHref = useMemo(() => {
+    const addonNames = selectedAddons.map(id => ADDONS.find(a => a.id === id)?.label).filter(Boolean).join(', ');
+    const text = `Hi Sayrul, I generated an estimate on sayrulislam.com:\n- Service: ${selectedService.name}\n- Page Count: ${selectedService.id === 'landing-page' ? 1 : pageCount} pages\n- Add-ons: ${addonNames || 'None'}\n- Urgency: ${timelineSpeed.toUpperCase()}\n- Estimated Budget: ~$${calculation.price} USD (${calculation.days} business days)\nLet's discuss my project requirements!`;
+    return `https://wa.me/8801788911722?text=${encodeURIComponent(text)}`;
+  }, [selectedService, pageCount, selectedAddons, timelineSpeed, calculation]);
 
   const handleApplyToForm = () => {
+    const summaryText = generateSummaryText();
+    const effectivePages = selectedService.id === 'landing-page' ? 1 : pageCount;
     if (onApplyEstimateToForm) {
-      onApplyEstimateToForm(generateSummaryText());
-      const contactSection = document.getElementById('contact');
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: 'smooth' });
-      }
+      onApplyEstimateToForm(summaryText, {
+        submissionType: 'Cost Estimate Order',
+        service: selectedService.name,
+        quantity: effectivePages,
+        unitLabel: effectivePages === 1 ? 'Page' : 'Pages',
+        budget: `$${calculation.price} USD`,
+        message: summaryText,
+      });
+    }
+  };
+
+  const handleDirectOrderSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!orderForm.name.trim() || !orderForm.email.trim()) return;
+
+    setIsSendingOrder(true);
+    setOrderError(null);
+    setFailedOrderPayload(null);
+
+    const qty = Math.max(1, orderForm.packageQuantity);
+    const totalUsd = calculation.price * qty;
+    const effectivePages = selectedService.id === 'landing-page' ? 1 : pageCount;
+    const addonNames = selectedAddons
+      .map((id) => ADDONS.find((a) => a.id === id)?.label)
+      .filter(Boolean)
+      .join(', ');
+
+    const payload: OrderSummaryPayload = {
+      orderId: generateOrderId(),
+      websiteName: WEBSITE_NAME,
+      websiteUrl: WEBSITE_URL,
+      submissionType: 'Cost Estimate Order',
+      customerName: orderForm.name.trim(),
+      customerEmail: orderForm.email.trim(),
+      customerPhone: orderForm.phone.trim(),
+      orderedItem: selectedService.name,
+      quantity: `${qty} Package(s) x ${effectivePages} Page(s)`,
+      totalAmount: `$${totalUsd} USD ($${calculation.price} x ${qty})`,
+      paymentMethod: orderForm.paymentMethod,
+      paymentReference: orderForm.paymentReference.trim(),
+      orderDetails: `Package: ${selectedService.name}\nPages: ${effectivePages}\nAdd-ons: ${addonNames || 'None'}\nDelivery Urgency: ${timelineSpeed.toUpperCase()} (~${calculation.days} business days)\nAdditional Notes: ${orderForm.notes.trim() || 'None'}`,
+      sourcePage: typeof window !== 'undefined' ? window.location.href : WEBSITE_URL,
+      submittedAt: formatOrderTimestamp(),
+    };
+
+    const result = await sendOrderSummaryEmail(payload);
+    setIsSendingOrder(false);
+
+    if (result.success) {
+      setConfirmedOrder(payload);
+    } else {
+      setFailedOrderPayload(payload);
+      setOrderError(
+        result.error || 'Could not send order summary automatically. Please retry or use the email button below.'
+      );
     }
   };
 
@@ -341,25 +420,41 @@ Let's discuss my project requirements!`;
                 </div>
               </div>
 
-              {/* CTAs to Dispatch Estimate */}
+              {/* CTAs to Dispatch Estimate / Place Order */}
               <div className="pt-6 space-y-3">
                 <button
                   type="button"
-                  id="estimator-whatsapp-send"
-                  onClick={handleWhatsAppSend}
-                  className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5"
+                  id="estimator-direct-order-btn"
+                  onClick={() => {
+                    setConfirmedOrder(null);
+                    setOrderError(null);
+                    setFailedOrderPayload(null);
+                    setShowOrderModal(true);
+                  }}
+                  className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5"
                 >
-                  <MessageSquare className="w-4 h-4 fill-slate-950" />
-                  <span>Send Estimate to WhatsApp (+8801788911722)</span>
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Order This Package Now (${calculation.price} USD)</span>
                 </button>
+
+                <a
+                  id="estimator-whatsapp-send"
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Send Estimate to WhatsApp (+8801788911722)</span>
+                </a>
 
                 <button
                   type="button"
                   onClick={handleApplyToForm}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Apply Estimate to Contact Form Below</span>
+                  <span>Apply Estimate to Full Order Form</span>
                 </button>
               </div>
 
@@ -375,6 +470,231 @@ Let's discuss my project requirements!`;
         </div>
 
       </div>
+
+      {/* Direct Package Order Checkout Modal */}
+      {showOrderModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => !isSendingOrder && setShowOrderModal(false)}
+        >
+          <div
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/40 p-6 sm:p-7 shadow-2xl space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              disabled={isSendingOrder}
+              onClick={() => setShowOrderModal(false)}
+              className="absolute top-4 right-4 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
+              aria-label="Close order modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {confirmedOrder ? (
+              <div className="py-4 space-y-5 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
+                  <Check className="w-7 h-7 stroke-[3]" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-heading font-bold text-white">Order Confirmed!</h3>
+                  <p className="text-xs text-slate-300">
+                    Your complete order summary has been emailed to our team.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-left space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Order ID:</span>
+                    <span className="font-mono text-amber-400 font-bold">{confirmedOrder.orderId}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Website:</span>
+                    <span className="text-white font-semibold">{confirmedOrder.websiteName}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Package:</span>
+                    <span className="text-amber-300 font-semibold">{confirmedOrder.orderedItem}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Quantity:</span>
+                    <span className="text-slate-200 font-mono">{confirmedOrder.quantity}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Total Amount:</span>
+                    <span className="text-emerald-400 font-mono font-bold">{confirmedOrder.totalAmount}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Payment Method:</span>
+                    <span className="text-white font-semibold">{confirmedOrder.paymentMethod}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowOrderModal(false)}
+                  className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleDirectOrderSubmit} className="space-y-4">
+                <div className="pr-8">
+                  <span className="text-[11px] font-mono text-amber-400 uppercase tracking-wider">
+                    Direct Order Checkout &bull; sayrulislam.com
+                  </span>
+                  <h3 className="text-xl font-heading font-bold text-white mt-0.5">
+                    {selectedService.name}
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Unit Price: <strong className="text-amber-400">${calculation.price} USD</strong> &bull;{' '}
+                    {selectedService.id === 'landing-page' ? '1 Page' : `${pageCount} Pages`} &bull; ~{calculation.days} Days
+                  </p>
+                </div>
+
+                {orderError && (
+                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 space-y-2">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <span>{orderError}</span>
+                    </div>
+                    {failedOrderPayload && (
+                      <a
+                        href={buildMailtoFallbackUrl(failedOrderPayload)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-100 border border-rose-400/30 font-semibold"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Send Summary via Email App</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">Your Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={orderForm.name}
+                      onChange={(e) => setOrderForm({ ...orderForm, name: e.target.value })}
+                      placeholder="Full name"
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      value={orderForm.email}
+                      onChange={(e) => setOrderForm({ ...orderForm, email: e.target.value })}
+                      placeholder="you@example.com"
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">WhatsApp / Phone</label>
+                    <input
+                      type="tel"
+                      value={orderForm.phone}
+                      onChange={(e) => setOrderForm({ ...orderForm, phone: e.target.value })}
+                      placeholder="+8801XXXXXXXXX"
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">Package Quantity *</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      required
+                      value={orderForm.packageQuantity}
+                      onChange={(e) =>
+                        setOrderForm({
+                          ...orderForm,
+                          packageQuantity: Math.max(1, parseInt(e.target.value, 10) || 1),
+                        })
+                      }
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">Payment Method *</label>
+                    <select
+                      value={orderForm.paymentMethod}
+                      onChange={(e) => setOrderForm({ ...orderForm, paymentMethod: e.target.value })}
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-amber-500/60"
+                    >
+                      {PAYMENT_METHODS.map((method) => (
+                        <option key={method} value={method}>
+                          {method}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-slate-300 mb-1">TrxID / Payment Note</label>
+                    <input
+                      type="text"
+                      value={orderForm.paymentReference}
+                      onChange={(e) => setOrderForm({ ...orderForm, paymentReference: e.target.value })}
+                      placeholder="Optional TrxID or note"
+                      className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono text-slate-300 mb-1">Additional Requirements</label>
+                  <textarea
+                    rows={2}
+                    value={orderForm.notes}
+                    onChange={(e) => setOrderForm({ ...orderForm, notes: e.target.value })}
+                    placeholder="Domain name, design references, or special notes..."
+                    className="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                  />
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                  <span className="text-slate-400">
+                    Total Order ({orderForm.packageQuantity} x ${calculation.price}):
+                  </span>
+                  <span className="text-lg font-mono font-extrabold text-amber-400">
+                    ${calculation.price * Math.max(1, orderForm.packageQuantity)} USD
+                  </span>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSendingOrder}
+                  className="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all"
+                >
+                  {isSendingOrder ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting Order...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Confirm &amp; Place Order</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 };

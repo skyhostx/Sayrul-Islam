@@ -21,10 +21,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   const handleNav = (e: React.MouseEvent, page: PageRoute) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     if (onNavigate) {
       e.preventDefault();
       onNavigate(page);
-      scrollToTop();
     }
   };
 
@@ -55,7 +57,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
 
             <a
-              href="#contact"
+              href="/contact"
+              onClick={(e) => handleNav(e, 'contact')}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md"
             >
               <span>Get Free Proposal</span>
@@ -71,7 +74,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Col 1 & 2: Brand Identity */}
           <div className="lg:col-span-2 space-y-4">
             <div className="py-1">
-              <Logo size="lg" variant="light" />
+              <a
+                href="/"
+                onClick={(e) => handleNav(e, 'home')}
+                className="inline-block focus:outline-none"
+                aria-label="Sayrul Islam Home"
+              >
+                <Logo size="lg" variant="light" />
+              </a>
               <p className="text-xs text-amber-400 font-mono mt-1">
                 Full Stack Web Developer &amp; Agency
               </p>

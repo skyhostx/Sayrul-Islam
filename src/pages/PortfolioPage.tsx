@@ -80,14 +80,18 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
               <MessageSquare className="w-4 h-4" />
               <span>Direct WhatsApp Discussion</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('contact');
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 text-white border border-slate-700 hover:border-amber-400 font-semibold text-sm transition-all"
             >
               <span>Get Project Quote</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
       </section>

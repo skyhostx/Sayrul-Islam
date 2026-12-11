@@ -30,14 +30,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         
         {/* Navigation Breadcrumb & Back to Home */}
         <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-6">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <a
+            href="/"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('home');
+            }}
             className="flex items-center gap-1 hover:text-amber-400 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Home</span>
-          </button>
+          </a>
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
           <span className="text-amber-400 capitalize">{currentPage}</span>
         </div>
@@ -75,13 +79,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               <MessageSquare className="w-4 h-4" />
               <span>WhatsApp Now</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('contact');
+              }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 text-xs font-bold transition-all shadow-lg shadow-amber-500/20 hover:-translate-y-0.5"
             >
               <span>Get a Quote</span>
-            </button>
+            </a>
           </div>
         </div>
 
