@@ -20,10 +20,9 @@
   }
 }
 
-/* Defer layout/paint of below-the-fold sections for instant page open */
-main section:not(#hero) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 680px;
+/* Ensure smooth scroll tracking and accurate intersection reveals */
+main section {
+  position: relative;
 }
 
 /* Custom scrollbar */
@@ -64,19 +63,248 @@ main section:not(#hero) {
   box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.15);
 }
 
+/* ============================================================
+   CONTINUOUS AMBIENT & MICRO-INTERACTION ANIMATIONS (60fps GPU)
+   ============================================================ */
 @keyframes pulseGlow {
   0%, 100% {
     opacity: 0.4;
-    transform: scale(1);
+    transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    opacity: 0.7;
-    transform: scale(1.05);
+    opacity: 0.78;
+    transform: scale(1.08) translate3d(0, -10px, 0);
   }
 }
 
 .animate-pulse-glow {
-  animation: pulseGlow 8s ease-in-out infinite;
+  animation: pulseGlow 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes orbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  33% {
+    transform: translate3d(28px, -18px, 0) scale(1.08);
+    opacity: 0.7;
+  }
+  66% {
+    transform: translate3d(-22px, 14px, 0) scale(0.95);
+    opacity: 0.55;
+  }
+}
+
+.animate-orb-drift {
+  animation: orbDrift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-orb-drift-alt {
+  animation: orbDrift 18s ease-in-out infinite reverse;
+  will-change: transform, opacity;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+.animate-float-reverse {
+  animation: floatReverse 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background-size: 220% auto;
+  animation: gradientFlow 5s ease infinite;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  38%, 100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: shimmerSweep 4.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes barSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.progress-bar-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  animation: barSheen 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes borderBreathe {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.22), 0 12px 32px -12px rgba(245, 158, 11, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.52), 0 16px 42px -10px rgba(245, 158, 11, 0.28);
+  }
+}
+
+.animate-border-glow {
+  animation: borderBreathe 4.5s ease-in-out infinite;
+}
+
+@keyframes emeraldBreathe {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25), 0 12px 30px -12px rgba(16, 185, 129, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 16px 40px -10px rgba(16, 185, 129, 0.28);
+  }
+}
+
+.animate-emerald-glow {
+  animation: emeraldBreathe 4.8s ease-in-out infinite;
+}
+
+@keyframes particleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(12px, -26px, 0) scale(1.35);
+    opacity: 0.72;
+  }
+}
+
+.animate-particle {
+  animation-name: particleFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes scrollWheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(8px);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-wheel {
+  animation: scrollWheel 1.8s ease-in-out infinite;
+}
+
+@keyframes spinVerySlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-very-slow {
+  animation: spinVerySlow 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-glow,
+  .animate-orb-drift,
+  .animate-orb-drift-alt,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-gradient-text,
+  .btn-shimmer::after,
+  .progress-bar-sheen::after,
+  .animate-border-glow,
+  .animate-emerald-glow,
+  .animate-particle,
+  .animate-scroll-wheel,
+  .animate-spin-very-slow {
+    animation: none !important;
+  }
 }
 
 /* ============================================================

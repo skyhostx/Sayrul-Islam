@@ -1,10 +1,12 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectsSection } from '../components/ProjectsSection';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { ProjectItem, PageRoute } from '../types';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { Award, CheckCircle, TrendingUp, Globe2, MessageSquare, ArrowRight } from 'lucide-react';
+import { Reveal, StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 
 interface PortfolioPageProps {
   onSelectProject: (project: ProjectItem) => void;
@@ -37,17 +39,22 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
       {/* Stats Counter Bar */}
       <section className="py-10 bg-[#060911] border-b border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          <StaggerContainer staggerDelay={0.08} className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {stats.map((s, i) => (
-              <div key={i} className="p-4 rounded-xl bg-slate-900/40 border border-slate-800">
-                <div className="text-2xl sm:text-3xl font-heading font-extrabold text-white text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200">
-                  {s.value}
-                </div>
-                <div className="text-xs font-semibold text-slate-300 mt-1">{s.label}</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">{s.sub}</div>
-              </div>
+              <StaggerItem key={i} direction="up">
+                <motion.div
+                  whileHover={{ y: -4, borderColor: 'rgba(245, 158, 11, 0.35)' }}
+                  className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 transition-colors"
+                >
+                  <div className="text-2xl sm:text-3xl font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-300 animate-gradient-text">
+                    {s.value}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-300 mt-1">{s.label}</div>
+                  <div className="text-[11px] text-slate-500 font-mono mt-0.5">{s.sub}</div>
+                </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
@@ -63,7 +70,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
 
       {/* Bottom CTA Banner */}
       <section className="py-16 bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 border-t border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 text-center space-y-6">
+        <Reveal direction="up" className="max-w-5xl mx-auto px-4 text-center space-y-6">
           <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white">
             Ready to Build Your Next High-Impact Digital Experience?
           </h3>
@@ -75,7 +82,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
               href={PERSONAL_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all hover:scale-105"
+              className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all hover:scale-105"
             >
               <MessageSquare className="w-4 h-4" />
               <span>Direct WhatsApp Discussion</span>
@@ -93,8 +100,9 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
 };
+

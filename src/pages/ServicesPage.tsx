@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { PageHeader } from '../components/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
 import { EstimatorSection } from '../components/EstimatorSection';
@@ -6,6 +7,7 @@ import { ServiceItem, PageRoute } from '../types';
 import { PendingOrderDraft } from '../utils/emailService';
 import { FAQS, PERSONAL_INFO } from '../data/portfolioData';
 import { ShieldCheck, Zap, RefreshCw, Layers, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react';
+import { Reveal, StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 
 interface ServicesPageProps {
   onSelectService: (service: ServiceItem) => void;
@@ -66,9 +68,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       </div>
 
       {/* Production Delivery Process */}
-      <section className="py-16 md:py-24 bg-[#060911] border-y border-slate-800/80 relative">
+      <section className="py-16 md:py-24 bg-[#060911] border-y border-slate-800/80 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+          <Reveal direction="up" className="text-center max-w-3xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-mono uppercase tracking-widest text-amber-400">
               Reliable Delivery Framework
             </span>
@@ -78,26 +80,28 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             <p className="text-sm sm:text-base text-slate-400">
               A transparent, agile workflow honed over 180+ completed projects worldwide.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-            {processSteps.map((step, idx) => (
-              <div 
-                key={step.num}
-                className="relative p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all duration-300 group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono font-bold flex items-center justify-center text-sm mb-4 group-hover:scale-110 transition-transform">
-                  {step.num}
-                </div>
-                <h3 className="text-base font-heading font-bold text-white mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {step.desc}
-                </p>
-              </div>
+          <StaggerContainer staggerDelay={0.08} className="grid grid-cols-1 md:grid-cols-5 gap-6">
+            {processSteps.map((step) => (
+              <StaggerItem key={step.num} direction="up" className="h-full">
+                <motion.div
+                  whileHover={{ y: -6, borderColor: 'rgba(245, 158, 11, 0.4)' }}
+                  className="h-full relative p-6 rounded-2xl bg-slate-900/60 border border-slate-800 transition-colors duration-300 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono font-bold flex items-center justify-center text-sm mb-4 group-hover:scale-110 transition-transform">
+                    {step.num}
+                  </div>
+                  <h3 className="text-base font-heading font-bold text-white mb-2">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
@@ -108,7 +112,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
 
       {/* Services FAQ Accordion */}
       <section className="py-16 md:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 space-y-3">
+        <Reveal direction="up" className="text-center mb-12 space-y-3">
           <span className="text-xs font-mono uppercase tracking-widest text-amber-400">
             Clear Answers
           </span>
@@ -118,29 +122,28 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           <p className="text-xs sm:text-sm text-slate-400">
             Everything you need to know about partnering with Sayrul Islam.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="space-y-4">
+        <StaggerContainer staggerDelay={0.07} className="space-y-4">
           {serviceFaqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2"
-            >
-              <h3 className="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{faq.question}</span>
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed pl-6">
-                {faq.answer}
-              </p>
-            </div>
+            <StaggerItem key={idx} direction="up">
+              <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-colors space-y-2">
+                <h3 className="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>{faq.question}</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed pl-6">
+                  {faq.answer}
+                </p>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       </section>
 
       {/* Bottom CTA Banner */}
       <section className="py-16 bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 border-t border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 text-center space-y-6">
+        <Reveal direction="up" className="max-w-5xl mx-auto px-4 text-center space-y-6">
           <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white">
             Have a Specific Project or Timeline in Mind?
           </h3>
@@ -152,7 +155,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               href={PERSONAL_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all hover:scale-105"
+              className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all hover:scale-105"
             >
               <MessageSquare className="w-4 h-4" />
               <span>Discuss on WhatsApp</span>
@@ -170,8 +173,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
 };
+

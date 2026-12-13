@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { 
   ArrowUp, 
   MessageSquare, 
@@ -10,6 +11,7 @@ import {
 import { PERSONAL_INFO, SERVICES } from '../data/portfolioData';
 import { Logo } from './Logo';
 import { PageRoute } from '../types';
+import { Reveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
 
 interface FooterProps {
   onNavigate?: (page: PageRoute) => void;
@@ -31,11 +33,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer id="main-footer" className="bg-[#060911] border-t border-slate-800 text-slate-400 text-sm">
+    <footer id="main-footer" className="bg-[#060911] border-t border-slate-800 text-slate-400 text-sm overflow-hidden">
       
       {/* Top CTA Bar */}
       <div className="border-b border-slate-800/80 bg-gradient-to-r from-slate-900/60 via-slate-900 to-slate-900/60 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <Reveal direction="up" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
             <h3 className="text-xl sm:text-2xl font-heading font-bold text-white">
               Ready to create your next high-impact website?
@@ -50,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               href={PERSONAL_INFO.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all"
+              className="btn-shimmer inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5"
             >
               <MessageSquare className="w-4 h-4 fill-slate-950" />
               <span>WhatsApp (+8801788911722)</span>
@@ -59,20 +61,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <a
               href="/contact"
               onClick={(e) => handleNav(e, 'contact')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md"
+              className="btn-shimmer inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all hover:-translate-y-0.5"
             >
               <span>Get Free Proposal</span>
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       {/* Main Footer Links */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-5">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <StaggerContainer staggerDelay={0.08} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           
           {/* Col 1 & 2: Brand Identity */}
-          <div className="lg:col-span-2 space-y-4">
+          <StaggerItem direction="up" className="lg:col-span-2 space-y-4">
             <div className="py-1">
               <a
                 href="/"
@@ -101,10 +103,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <a href={`mailto:${PERSONAL_INFO.email}`} className="text-slate-300 hover:text-amber-400">{PERSONAL_INFO.email}</a>
               </div>
             </div>
-          </div>
+          </StaggerItem>
 
           {/* Col 3: Services */}
-          <div className="space-y-4">
+          <StaggerItem direction="up" className="space-y-4">
             <h4 className="text-sm sm:text-base font-heading font-bold text-white tracking-wide">
               Core Services
             </h4>
@@ -121,10 +123,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
               ))}
             </ul>
-          </div>
+          </StaggerItem>
 
           {/* Col 4: Quick Navigation */}
-          <div className="space-y-4">
+          <StaggerItem direction="up" className="space-y-4">
             <h4 className="text-sm sm:text-base font-heading font-bold text-white tracking-wide">
               Explore
             </h4>
@@ -135,10 +137,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li><a href="/about" onClick={(e) => handleNav(e, 'about')} className="hover:text-amber-400 transition-colors">About Sayrul Islam</a></li>
               <li><a href="/contact" onClick={(e) => handleNav(e, 'contact')} className="hover:text-amber-400 transition-colors">Contact &amp; Inquiry</a></li>
             </ul>
-          </div>
+          </StaggerItem>
 
           {/* Col 5: Guarantees & Status */}
-          <div className="space-y-4">
+          <StaggerItem direction="up" className="space-y-4">
             <h4 className="text-sm sm:text-base font-heading font-bold text-white tracking-wide">
               Work Guarantee
             </h4>
@@ -151,9 +153,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 30-day post-launch warranty on bug fixes, speed guarantees, and responsive QA.
               </p>
             </div>
-          </div>
+          </StaggerItem>
 
-        </div>
+        </StaggerContainer>
 
         {/* Bottom Line */}
         <div className="pt-6 mt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
@@ -165,14 +167,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <span className="text-[11px] font-mono">
               Whats-app: <a href={PERSONAL_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-emerald-400 font-bold">{PERSONAL_INFO.whatsappNumber}</a>
             </span>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -3, scale: 1.08 }}
+              whileTap={{ scale: 0.94 }}
               onClick={scrollToTop}
               className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-amber-500/50 transition-colors"
               title="Back to Top"
             >
               <ArrowUp className="w-4 h-4" />
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -180,3 +184,4 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     </footer>
   );
 };
+

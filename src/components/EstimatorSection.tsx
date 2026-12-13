@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Check, 
   MessageSquare, 
@@ -21,6 +22,7 @@ import {
   sendOrderSummaryEmail,
   buildMailtoFallbackUrl,
 } from '../utils/emailService';
+import { Reveal, SMOOTH_EASE } from './MotionPrimitives';
 
 interface EstimatorSectionProps {
   onApplyEstimateToForm?: (summaryText: string, draft?: PendingOrderDraft) => void;
@@ -200,30 +202,36 @@ Let's discuss my project requirements!`;
   return (
     <section
       id="estimator"
-      className="py-24 bg-[#090D16] relative border-t border-slate-800/80"
+      className="py-24 bg-[#090D16] relative border-t border-slate-800/80 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Subtle Continuous Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 right-0 w-[340px] h-[300px] bg-amber-500/6 blur-[130px] rounded-full pointer-events-none animate-orb-drift"
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+        <Reveal direction="up" className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono uppercase tracking-wider">
             <span>Transparent Pricing Engine</span>
           </div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-white tracking-tight">
-            Interactive <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">Project Cost</span> &amp; Timeline Estimator
+            Interactive <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 animate-gradient-text">Project Cost</span> &amp; Timeline Estimator
           </h2>
           
           <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
             Configure your project scope, select customized feature add-ons, and get an instant accurate estimate with 1-click WhatsApp dispatch.
           </p>
-        </div>
+        </Reveal>
 
         {/* 2-Column Calculator Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left Column: Form Controls */}
-          <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 sm:p-8 space-y-8 shadow-xl">
+          <Reveal direction="left" className="lg:col-span-7 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 sm:p-8 space-y-8 shadow-xl">
             
             {/* Step 1: Select Service */}
             <div>
@@ -362,14 +370,14 @@ Let's discuss my project requirements!`;
               </div>
             </div>
 
-          </div>
+          </Reveal>
 
           {/* Right Column: Dynamic Price Summary Card */}
-          <div className="lg:col-span-5 sticky top-24 space-y-4">
-            <div className="rounded-2xl bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 border border-amber-500/40 p-6 sm:p-8 shadow-2xl shadow-black/60 relative overflow-hidden">
+          <Reveal direction="right" className="lg:col-span-5 sticky top-24 space-y-4">
+            <div className="rounded-2xl bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 border border-amber-500/40 p-6 sm:p-8 shadow-2xl shadow-black/60 relative overflow-hidden animate-border-glow">
               
               {/* Subtle top ambient glow */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute top-0 right-0 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none animate-pulse-glow" />
 
               <div className="flex items-center justify-between pb-4 border-b border-slate-800">
                 <span className="text-xs font-mono text-amber-400 uppercase tracking-wider">
@@ -384,11 +392,17 @@ Let's discuss my project requirements!`;
               {/* Big Price Display */}
               <div className="py-6 text-center space-y-1">
                 <div className="text-xs text-slate-400 font-mono">Estimated Investment</div>
-                <div className="text-4xl sm:text-5xl font-heading font-extrabold text-white tracking-tight flex items-center justify-center">
+                <motion.div
+                  key={calculation.price}
+                  initial={{ opacity: 0.65, scale: 0.94, y: -4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                  className="text-4xl sm:text-5xl font-heading font-extrabold text-white tracking-tight flex items-center justify-center"
+                >
                   <span className="text-amber-400">$</span>
                   {calculation.price}
                   <span className="text-sm text-slate-500 font-normal ml-1">USD</span>
-                </div>
+                </motion.div>
                 <div className="flex items-center justify-center gap-2 text-xs text-slate-400 font-mono pt-1">
                   <Clock className="w-3.5 h-3.5 text-amber-400" />
                   <span>Estimated Turnaround: ~{calculation.days} Business Days</span>
@@ -431,7 +445,7 @@ Let's discuss my project requirements!`;
                     setFailedOrderPayload(null);
                     setShowOrderModal(true);
                   }}
-                  className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5"
+                  className="btn-shimmer w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   <span>Order This Package Now (${calculation.price} USD)</span>
@@ -465,22 +479,31 @@ Let's discuss my project requirements!`;
               </div>
 
             </div>
-          </div>
+          </Reveal>
 
         </div>
 
       </div>
 
       {/* Direct Package Order Checkout Modal */}
-      {showOrderModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => !isSendingOrder && setShowOrderModal(false)}
-        >
-          <div
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/40 p-6 sm:p-7 shadow-2xl space-y-5"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {showOrderModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            onClick={() => !isSendingOrder && setShowOrderModal(false)}
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 14 }}
+              transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/40 p-6 sm:p-7 shadow-2xl space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
               type="button"
               disabled={isSendingOrder}
@@ -692,9 +715,10 @@ Let's discuss my project requirements!`;
                 </button>
               </form>
             )}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

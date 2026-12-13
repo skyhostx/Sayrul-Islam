@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   MessageSquare, 
   Mail, 
@@ -29,6 +30,7 @@ import {
   sendOrderSummaryEmail,
   buildMailtoFallbackUrl,
 } from '../utils/emailService';
+import { Reveal, StaggerContainer, StaggerItem, SMOOTH_EASE } from './MotionPrimitives';
 
 interface ContactSectionProps {
   initialMessage?: string;
@@ -179,33 +181,33 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
   return (
     <section
       id="contact"
-      className="py-24 bg-[#0D1322] relative border-t border-slate-800/80"
+      className="py-24 bg-[#0D1322] relative border-t border-slate-800/80 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+        <Reveal direction="up" className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono uppercase tracking-wider">
             <span>Let's Build Something High-Impact</span>
           </div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-white tracking-tight">
-            Start Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">Project</span> or Place an Order
+            Start Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 animate-gradient-text">Project</span> or Place an Order
           </h2>
           
           <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
             Ready to build a minimal, fast, and conversion-focused web presence? Reach out directly via WhatsApp or submit your order and project brief below.
           </p>
-        </div>
+        </Reveal>
 
         {/* 2-Column Contact Info & Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20">
           
           {/* Left Column: Direct Channels & Fast Connect */}
-          <div className="lg:col-span-5 space-y-6">
+          <Reveal direction="left" className="lg:col-span-5 space-y-6">
             
             {/* WhatsApp Priority Card */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/40 shadow-xl space-y-4">
+            <div className="p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/40 shadow-xl space-y-4 animate-emerald-glow">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
@@ -243,7 +245,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                 href={PERSONAL_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5"
+                className="btn-shimmer w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5"
               >
                 <MessageSquare className="w-4 h-4 fill-slate-950" />
                 <span>Open WhatsApp Chat Now</span>
@@ -323,10 +325,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
               </div>
             </div>
 
-          </div>
+          </Reveal>
 
           {/* Right Column: Interactive Order & Contact Form */}
-          <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <Reveal direction="right" className="lg:col-span-7 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl">
             {submittedOrder ? (
               <div className="py-6 space-y-6">
                 <div className="text-center space-y-3">
@@ -620,7 +622,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2"
+                  className="btn-shimmer w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5"
                 >
                   {isSubmitting ? (
                     <>
@@ -640,51 +642,64 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialMessage =
                 </button>
               </form>
             )}
-          </div>
+          </Reveal>
 
         </div>
 
         {/* Frequently Asked Questions Accordion */}
         <div className="pt-12 border-t border-slate-800/80 max-w-4xl mx-auto">
-          <div className="text-center mb-10 space-y-2">
+          <Reveal direction="up" className="text-center mb-10 space-y-2">
             <h3 className="text-2xl font-heading font-bold text-white">
               Frequently Asked Questions
             </h3>
             <p className="text-xs sm:text-sm text-slate-400">
               Clear answers about project workflows, billing, and technical deliverables.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="space-y-3">
+          <StaggerContainer staggerDelay={0.07} className="space-y-3">
             {FAQS.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div
-                  key={idx}
-                  className="rounded-xl bg-slate-900/60 border border-slate-800 overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 focus:outline-none"
-                  >
-                    <span className="font-heading font-bold text-sm sm:text-base text-slate-200">
-                      {faq.question}
-                    </span>
-                    <span className="text-amber-400 shrink-0">
-                      {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </span>
-                  </button>
+                <StaggerItem key={idx} direction="up">
+                  <div className="rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 overflow-hidden transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 focus:outline-none"
+                    >
+                      <span className="font-heading font-bold text-sm sm:text-base text-slate-200">
+                        {faq.question}
+                      </span>
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                        className="text-amber-400 shrink-0"
+                      >
+                        <ChevronDown className="w-5 h-5" />
+                      </motion.span>
+                    </button>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/60">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/60">
+                            {faq.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
 
       </div>

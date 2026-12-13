@@ -1,7 +1,9 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
+import { ScrollProgressBar, AmbientParticles } from './components/MotionPrimitives';
 import { ServiceItem, ProjectItem, BlogPost, PageRoute } from './types';
 import { PortraitProvider } from './context/PortraitContext';
 import { savePendingOrderDraft, PendingOrderDraft } from './utils/emailService';
@@ -182,27 +184,34 @@ export default function App() {
   };
 
   return (
-    <PortraitProvider>
-      <div className="min-h-screen bg-[#090D16] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between">
-        {/* Custom High-Craft Obsidian & Amber Cursor */}
-        <CustomCursor />
+    <MotionConfig reducedMotion="user">
+      <PortraitProvider>
+        <div className="min-h-screen bg-[#090D16] text-[#F1F5F9] relative selection:bg-amber-500/20 selection:text-amber-300 flex flex-col justify-between overflow-x-clip">
+          {/* Custom High-Craft Obsidian & Amber Cursor */}
+          <CustomCursor />
 
-        {/* Instant Top Amber Progress Hairline during page transitions */}
-        {isNavigating && (
-          <div
-            aria-hidden="true"
-            className="fixed top-0 left-0 right-0 h-[2.5px] z-[9998] bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.9)] nav-instant-bar"
+          {/* Real-Time Scroll Progress Indicator */}
+          <ScrollProgressBar />
+
+          {/* Continuous Subtle Floating Ambient Light Motes */}
+          <AmbientParticles />
+
+          {/* Instant Top Amber Progress Hairline during page transitions */}
+          {isNavigating && (
+            <div
+              aria-hidden="true"
+              className="fixed top-0 left-0 right-0 h-[2.5px] z-[9998] bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.9)] nav-instant-bar"
+            />
+          )}
+          
+          {/* Universal Sticky Header Navigation */}
+          <Navbar
+            activePage={currentPage}
+            onNavigate={handleNavigate}
           />
-        )}
-        
-        {/* Universal Sticky Header Navigation */}
-        <Navbar
-          activePage={currentPage}
-          onNavigate={handleNavigate}
-        />
 
-        {/* Dynamic Route Pages */}
-        <main id="main-content" className="flex-1">
+          {/* Dynamic Route Pages */}
+          <main id="main-content" className="flex-1 relative z-10">
           <Suspense fallback={<div className="min-h-screen bg-[#090D16]" />}>
             {currentPage === 'home' && (
               <HomePage
@@ -246,7 +255,9 @@ export default function App() {
         </main>
 
         {/* Global Footer */}
-        <Footer onNavigate={handleNavigate} />
+        <div className="relative z-10">
+          <Footer onNavigate={handleNavigate} />
+        </div>
 
         {/* Deep Dive Interactive Modals (Lazy-loaded only when opened) */}
         <Suspense fallback={null}>
@@ -288,7 +299,8 @@ export default function App() {
           )}
         </Suspense>
 
-      </div>
-    </PortraitProvider>
+        </div>
+      </PortraitProvider>
+    </MotionConfig>
   );
 }

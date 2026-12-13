@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { 
   X, 
   Check, 
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ServiceItem, ProjectItem, BlogPost } from '../types';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { SMOOTH_EASE } from './MotionPrimitives';
 
 // --- SERVICE MODAL ---
 interface ServiceModalProps {
@@ -28,8 +30,17 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, on
   if (!service) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: SMOOTH_EASE }}
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-8 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
@@ -126,8 +137,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, on
           </a>
         </div>
 
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
@@ -143,8 +154,17 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
   if (!project) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: SMOOTH_EASE }}
         className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-8 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
@@ -248,8 +268,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, on
           </a>
         </div>
 
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
@@ -264,8 +284,17 @@ export const BlogModal: React.FC<BlogModalProps> = ({ article, onClose }) => {
   if (!article) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: SMOOTH_EASE }}
         className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-amber-500/30 p-6 sm:p-10 shadow-2xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
@@ -347,7 +376,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({ article, onClose }) => {
           </a>
         </div>
 
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

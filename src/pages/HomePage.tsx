@@ -36,68 +36,59 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div>
-      {/* 1. Hero Section */}
+    <div className="bg-[#09090B]">
       <Hero />
 
-      {/* 2. Services Section with Direct Single-Page Link */}
-      <div className="relative">
+      <div className="bg-[#09090B]">
         <ServicesSection onSelectService={onSelectService} />
-        <div className="max-w-7xl mx-auto px-4 text-center -mt-8 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 -mt-8">
           <a
             href="/services"
             onClick={(e) => handlePageLink(e, 'services')}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 border border-slate-800 text-amber-400 hover:text-white hover:border-amber-400 text-sm font-semibold transition-all shadow-lg hover:scale-105"
+            className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-zinc-100 transition-colors"
           >
-            <span>Explore In-Depth Services &amp; Pricing Details</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Explore full services &amp; delivery process</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
-      {/* 3. Portfolio Projects Section with Direct Single-Page Link */}
-      <div className="relative">
+      <div className="bg-[#0E0E11]">
         <ProjectsSection onSelectProject={onSelectProject} />
-        <div className="max-w-7xl mx-auto px-4 text-center -mt-8 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 -mt-8">
           <a
             href="/portfolio"
             onClick={(e) => handlePageLink(e, 'portfolio')}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 border border-slate-800 text-amber-400 hover:text-white hover:border-amber-400 text-sm font-semibold transition-all shadow-lg hover:scale-105"
+            className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-zinc-100 transition-colors"
           >
-            <span>View All Selected Portfolio Works &amp; Case Studies</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>View complete portfolio archive</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
-      {/* 4. Technical Stack & Skills */}
       <SkillsSection />
 
-      {/* 6. About Sayrul Islam Section */}
-      <div className="relative">
+      <div className="bg-[#0E0E11]">
         <AboutSection />
-        <div className="max-w-7xl mx-auto px-4 text-center -mt-8 pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 -mt-8">
           <a
             href="/about"
             onClick={(e) => handlePageLink(e, 'about')}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 border border-slate-800 text-amber-400 hover:text-white hover:border-amber-400 text-sm font-semibold transition-all shadow-lg hover:scale-105"
+            className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-zinc-100 transition-colors"
           >
-            <span>Read Sayrul Islam's Full Story &amp; Agency Journey</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Read full engineering principles &amp; story</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
-      {/* 7. Interactive Project Estimator */}
       <EstimatorSection onApplyEstimateToForm={onApplyEstimate} />
 
-      {/* 8. Engineering Insights & Articles */}
       <BlogSection onSelectArticle={onSelectArticle} />
 
-      {/* 9. Client Testimonials */}
       <TestimonialsSection />
 
-      {/* 10. Contact & WhatsApp Connect */}
       <ContactSection initialMessage={formInitialMessage} />
     </div>
   );
